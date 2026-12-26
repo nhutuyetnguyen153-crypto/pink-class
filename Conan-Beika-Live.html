@@ -1,0 +1,1691 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Conan & Mouri: Beika Town Mystery (Unit 7 & Unit 8)</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-night: #090e1d;
+    --parchment: #fffdf6;
+    --conan-red: #e11d48;
+    --gold: #f59e0b;
+    --radar: #0ea5e9;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: linear-gradient(180deg, #070b17 0%, #121c38 45%, #231938 80%, #0e1528 100%);
+    color: #f8fafc;
+    min-height: 100vh;
+    margin: 0;
+    overflow-x: hidden;
+  }
+
+  .font-display { font-family: 'Space Grotesk', 'Inter', sans-serif; }
+
+  .parchment-card {
+    background: var(--parchment);
+    color: #0f172a;
+    border: 2px solid #e5dcc5;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.38), inset 0 0 0 1px rgba(245, 158, 11, 0.18);
+  }
+
+  /* Animated Background Scene */
+  .bg-scene {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  @keyframes radarExpand {
+    0% { transform: scale(0.35); opacity: 0.32; }
+    100% { transform: scale(2.8); opacity: 0; }
+  }
+  @keyframes driftSlow {
+    0% { transform: translateX(-200px); }
+    100% { transform: translateX(calc(100vw + 220px)); }
+  }
+  @keyframes streetGlow {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 0.9; }
+  }
+  .radar-ring { transform-origin: center; animation: radarExpand 5.8s ease-out infinite; }
+  .cloud-drift { animation: driftSlow linear infinite; }
+  .lamp-glow { animation: streetGlow 3.2s ease-in-out infinite; }
+
+  /* Hand-drawn character animations */
+  @keyframes breathe {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-3.5px); }
+  }
+  @keyframes blinkEye {
+    0%, 92%, 100% { transform: scaleY(1); }
+    95%, 97% { transform: scaleY(0.1); }
+  }
+  @keyframes glintPulse {
+    0%, 70%, 100% { opacity: 0.25; }
+    82% { opacity: 1; }
+  }
+  @keyframes dizzySpin {
+    0% { transform: rotate(0deg) translateX(0); }
+    25% { transform: rotate(-6deg) translateX(-4px); }
+    75% { transform: rotate(6deg) translateX(4px); }
+    100% { transform: rotate(0deg) translateX(0); }
+  }
+  @keyframes dashMove {
+    to { stroke-dashoffset: -36; }
+  }
+  @keyframes scanBeam {
+    0% { top: 0%; opacity: 0.95; }
+    50% { top: 92%; opacity: 0.45; }
+    100% { top: 0%; opacity: 0.95; }
+  }
+  @keyframes shockwaveRing {
+    0% { transform: scale(0.2); opacity: 1; border-width: 6px; }
+    100% { transform: scale(3.1); opacity: 0; border-width: 1px; }
+  }
+  @keyframes glowPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.45); }
+    50% { box-shadow: 0 0 18px 4px rgba(245, 158, 11, 0.85); }
+  }
+  @keyframes stampSlam {
+    0% { transform: scale(2.4) rotate(-18deg); opacity: 0; }
+    65% { transform: scale(0.92) rotate(-10deg); opacity: 1; }
+    100% { transform: scale(1) rotate(-10deg); opacity: 1; }
+  }
+  @keyframes walkBounce {
+    0%, 100% { transform: translate(-50%, -50%) translateY(0px); }
+    50% { transform: translate(-50%, -50%) translateY(-8px); }
+  }
+
+  .anim-breathe { animation: breathe 3.4s ease-in-out infinite; }
+  .anim-blink { transform-origin: center; transform-box: fill-box; animation: blinkEye 4.2s infinite; }
+  .anim-glint { animation: glintPulse 3.6s ease-in-out infinite; }
+  .anim-dizzy { animation: dizzySpin 0.42s ease-in-out 4; }
+  .anim-dash { stroke-dasharray: 10 8; animation: dashMove 1s linear infinite; }
+  .anim-glow { animation: glowPulse 1.8s infinite; }
+  .anim-stamp { animation: stampSlam 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+  .anim-walk { animation: walkBounce 0.35s ease-in-out infinite; }
+
+  .scanner-beam {
+    position: absolute;
+    left: 0; right: 0; height: 4px;
+    background: linear-gradient(90deg, transparent, #0ea5e9, #7dd3fc, #0ea5e9, transparent);
+    box-shadow: 0 0 16px #38bdf8;
+    animation: scanBeam 2.5s linear infinite;
+    pointer-events: none;
+  }
+
+  .dart-projectile {
+    position: fixed;
+    z-index: 95;
+    pointer-events: none;
+    transition: left 0.55s cubic-bezier(0.25, 0.1, 0.25, 1), top 0.55s cubic-bezier(0.15, -0.3, 0.4, 1), transform 0.55s linear;
+  }
+  .shockwave {
+    position: fixed;
+    width: 46px; height: 46px;
+    border-radius: 999px;
+    border: 4px solid #38bdf8;
+    pointer-events: none;
+    z-index: 94;
+    animation: shockwaveRing 0.65s ease-out forwards;
+  }
+
+  .puzzle-slot.unlocked {
+    background: linear-gradient(135deg, #f59e0b, #fbbf24);
+    color: #0f172a;
+    border-color: #fef08a;
+    box-shadow: 0 0 12px rgba(245, 158, 11, 0.7);
+  }
+
+  .map-house-btn {
+    transition: transform 0.22s ease, box-shadow 0.22s ease;
+  }
+  .map-house-btn:hover {
+    transform: translate(-50%, -50%) scale(1.07);
+    z-index: 35;
+  }
+
+  #confetti-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 140; }
+</style>
+</head>
+<body class="antialiased selection:bg-rose-500 selection:text-white">
+
+<canvas id="confetti-canvas"></canvas>
+
+<!-- =========================================================
+     ANIMATED BEIKA TOWN NIGHT SKY BACKGROUND
+========================================================== -->
+<div class="bg-scene">
+  <svg viewBox="0 0 1440 900" class="w-full h-full" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <radialGradient id="glowCenter" cx="72%" cy="68%" r="45%">
+        <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.20"/>
+        <stop offset="60%" stop-color="#e11d48" stop-opacity="0.07"/>
+        <stop offset="100%" stop-color="#070b17" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <rect width="1440" height="900" fill="url(#glowCenter)"/>
+    <circle cx="720" cy="450" r="150" fill="none" stroke="#0ea5e9" stroke-width="1.4" class="radar-ring"/>
+    <circle cx="720" cy="450" r="150" fill="none" stroke="#38bdf8" stroke-width="1" class="radar-ring" style="animation-delay: 2.9s;"/>
+    <g class="cloud-drift" style="animation-duration: 62s;">
+      <path d="M40 150 C55 122 100 118 125 138 C148 115 195 124 205 152 C225 154 230 176 205 180 L42 180 C20 176 22 154 40 150 Z" fill="#94a3b8" opacity="0.13"/>
+    </g>
+    <g class="lamp-glow">
+      <circle cx="130" cy="790" r="38" fill="#fbbf24" opacity="0.12"/>
+      <circle cx="130" cy="790" r="6" fill="#fef08a" opacity="0.7"/>
+      <circle cx="1310" cy="760" r="42" fill="#fbbf24" opacity="0.12"/>
+      <circle cx="1310" cy="760" r="7" fill="#fef08a" opacity="0.7"/>
+    </g>
+  </svg>
+</div>
+
+<!-- =========================================================
+     PERSISTENT TOP HUD (WITH LIVE ROOM SYNC BAR)
+========================================================== -->
+<header class="sticky top-0 z-50 bg-slate-950/92 backdrop-blur-md border-b border-slate-700/80 shadow-2xl">
+  <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2">
+    <!-- Brand -->
+    <div class="flex items-center gap-2 cursor-pointer" onclick="goHome()">
+      <div class="w-9 h-9 rounded-full bg-rose-600 flex items-center justify-center border-2 border-amber-400 shadow-lg shrink-0">
+        <svg viewBox="0 0 36 22" class="w-6 h-4">
+          <path d="M18 11 L4 3 C2 7 2 15 4 19 Z" fill="#fff" stroke="#881337" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M18 11 L32 3 C34 7 34 15 32 19 Z" fill="#fff" stroke="#881337" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="18" cy="11" r="4" fill="#fbbf24" stroke="#881337" stroke-width="1.8"/>
+        </svg>
+      </div>
+      <div class="leading-tight">
+        <div class="font-display font-bold text-sm sm:text-base tracking-wide text-white flex items-center gap-1.5">
+          CONAN &amp; MOURI
+          <span class="hidden sm:inline-block text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">UNIT 7 &amp; 8</span>
+        </div>
+        <div class="text-[10px] text-slate-400">Beika Town Mystery • Live Sync</div>
+      </div>
+    </div>
+
+    <!-- Live Sync / Room Code Pill -->
+    <div class="flex items-center gap-1.5 bg-slate-900/90 px-2 py-1 rounded-xl border border-slate-700">
+      <button onclick="openRoomModal()" class="flex items-center gap-1.5 px-2 py-0.5 rounded-lg hover:bg-slate-800 transition cursor-pointer" title="Tạo hoặc Tham gia Phòng học chung">
+        <span id="sync-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+        <span id="sync-label" class="text-[11px] font-bold text-slate-200">Local</span>
+      </button>
+      <span class="text-slate-600">|</span>
+      <button onclick="toggleRole()" id="btn-role" class="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-indigo-500/25 text-indigo-200 border border-indigo-400/40 cursor-pointer" title="Chuyển vai trò Giảng viên / Học sinh">
+        👨‍🏫 Teacher
+      </button>
+    </div>
+
+    <!-- 5 Puzzle Slots -->
+    <div class="flex items-center gap-1 bg-slate-900 px-2 py-1 rounded-xl border border-slate-700">
+      <span class="text-[10px] font-bold uppercase text-slate-400 hidden lg:inline mr-1">Clues:</span>
+      <div id="hud-p1" class="puzzle-slot w-6 h-6 rounded-md border border-slate-600 bg-slate-800 flex items-center justify-center text-[11px] font-black text-slate-500">1</div>
+      <div id="hud-p2" class="puzzle-slot w-6 h-6 rounded-md border border-slate-600 bg-slate-800 flex items-center justify-center text-[11px] font-black text-slate-500">2</div>
+      <div id="hud-p3" class="puzzle-slot w-6 h-6 rounded-md border border-slate-600 bg-slate-800 flex items-center justify-center text-[11px] font-black text-slate-500">3</div>
+      <div id="hud-p4" class="puzzle-slot w-6 h-6 rounded-md border border-slate-600 bg-slate-800 flex items-center justify-center text-[11px] font-black text-slate-500">4</div>
+      <div id="hud-p5" class="puzzle-slot w-6 h-6 rounded-md border border-slate-600 bg-slate-800 flex items-center justify-center text-[11px] font-black text-slate-500">5</div>
+    </div>
+
+    <!-- Stats & Controls -->
+    <div class="flex items-center gap-1.5">
+      <div class="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-400/40 text-amber-300 font-bold text-xs flex items-center gap-1">
+        <span>⭐</span><span id="hud-score">0</span>
+      </div>
+      <button id="btn-shield" onclick="toggleShield()" class="px-2 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/50 text-sky-300 font-bold text-xs flex items-center gap-1 cursor-pointer" title="Khiên bảo vệ (3 quyền): Chặn trừ điểm 1 lần sai">
+        🛡️ <span id="hud-shields" class="text-white">3</span>
+      </button>
+      <button id="btn-hint" onclick="useHint()" class="px-2 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/50 text-emerald-300 font-bold text-xs flex items-center gap-1 cursor-pointer" title="Kính lúp gợi ý (3 quyền)">
+        🔍 <span id="hud-hints" class="text-white">3</span>
+      </button>
+      <button onclick="toggleMute()" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs cursor-pointer" title="Bật / Tắt âm thanh">
+        <span id="mute-icon">🔊</span>
+      </button>
+      <button onclick="goHome()" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs cursor-pointer">
+        Cases
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- Toast Notification -->
+<div id="toast-bar" class="fixed top-20 left-1/2 -translate-x-1/2 z-[130] pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-2">
+  <div id="toast-inner" class="px-5 py-2.5 rounded-full font-bold text-sm shadow-2xl border flex items-center gap-2 bg-slate-900 text-white border-amber-400"></div>
+</div>
+
+<!-- Main Container -->
+<main id="app-root" class="relative z-10 max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6"></main>
+
+<!-- Room Sync Modal -->
+<div id="room-modal" class="fixed inset-0 z-[120] hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+  <div class="parchment-card rounded-2xl max-w-md w-full p-6 relative">
+    <button onclick="closeRoomModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-200 hover:bg-rose-500 hover:text-white text-slate-700 font-bold flex items-center justify-center cursor-pointer">✕</button>
+    <div class="text-xs font-bold uppercase text-sky-700 mb-1">🌐 Live Online Tutoring Sync</div>
+    <h3 class="font-display text-2xl font-bold text-slate-900 mb-2">Phòng học tương tác (Room Code)</h3>
+    <p class="text-xs text-slate-600 mb-4 leading-relaxed">
+      Tạo mã phòng và gửi link cho học sinh. Mọi thao tác (di chuyển Conan, chọn đáp án, bắn kim gây mê, khiên, mảnh ghép, điểm) sẽ <strong>đồng bộ trực tiếp</strong> giữa 2 máy!
+    </p>
+    <div class="space-y-3">
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Nhập Mã Phòng (VD: BEIKA7)</label>
+        <input id="room-input" type="text" placeholder="BEIKA7" class="w-full px-3 py-2 rounded-xl border-2 border-slate-300 bg-white text-slate-900 font-mono font-bold uppercase tracking-widest focus:border-sky-500 outline-none"/>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="joinRoomFromInput()" class="flex-1 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm cursor-pointer">🔗 Tham gia phòng</button>
+        <button onclick="createRandomRoom()" class="flex-1 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm cursor-pointer">✨ Tạo mã mới</button>
+      </div>
+      <div id="share-link-box" class="hidden p-3 rounded-xl bg-sky-50 border border-sky-200 text-xs">
+        <div class="font-bold text-sky-900 mb-1">Link gửi cho học sinh:</div>
+        <div class="flex gap-2">
+          <input id="share-link-input" readonly class="flex-1 px-2 py-1 rounded border border-sky-300 bg-white text-[11px] font-mono"/>
+          <button onclick="copyShareLink()" class="px-3 py-1 rounded bg-slate-900 text-amber-300 font-bold cursor-pointer">Copy</button>
+        </div>
+      </div>
+      <button onclick="leaveRoom()" class="w-full py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs cursor-pointer">Chuyển về chế độ Offline (Local)</button>
+    </div>
+  </div>
+</div>
+
+<!-- Theory Modal -->
+<div id="theory-modal" class="fixed inset-0 z-[115] hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+  <div class="parchment-card rounded-2xl max-w-3xl w-full max-h-[86vh] overflow-y-auto p-6 relative">
+    <button onclick="closeTheoryModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-200 hover:bg-rose-500 hover:text-white text-slate-700 font-bold flex items-center justify-center cursor-pointer">✕</button>
+    <div id="theory-modal-body"></div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+/* =========================================================
+   1. OPTIONAL FIRESTORE LIVE SYNC (AUTO-FALLBACK TO LOCAL)
+========================================================= */
+let db = null;
+let auth = null;
+let currentUser = null;
+let appId = 'conan-beika-live';
+let roomCode = null;
+let unsubRoom = null;
+let isApplyingRemote = false;
+
+async function initFirebase() {
+  try {
+    // Standalone GitHub Pages configuration for the existing pink-class-test Firebase project.
+    const firebaseConfig = typeof __firebase_config !== 'undefined'
+      ? JSON.parse(__firebase_config)
+      : {
+          apiKey: "AIzaSyDBZ-FmtPXakXH7Iq1opw77azi4MK_uTac",
+          authDomain: "pink-class-test.firebaseapp.com",
+          projectId: "pink-class-test",
+          storageBucket: "pink-class-test.firebasestorage.app",
+          messagingSenderId: "932484423737",
+          appId: "1:932484423737:web:17b1a1f6cbd15e9804ede8"
+        };
+    const app = initializeApp(firebaseConfig, 'conan-beika-live');
+    auth = getAuth(app);
+    db = getFirestore(app);
+    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+      await signInWithCustomToken(auth, __initial_auth_token);
+    } else {
+      await signInAnonymously(auth);
+    }
+    currentUser = auth.currentUser;
+    // Auto-join room from URL ?room=XXXXXX
+    const urlRoom = new URLSearchParams(window.location.search).get('room');
+    if (urlRoom) {
+      joinRoom(urlRoom.toUpperCase());
+    } else {
+      updateSyncUI('ready');
+    }
+  } catch (err) {
+    console.warn('Firestore unavailable, running in local mode:', err);
+    updateSyncUI('local');
+  }
+}
+
+function updateSyncUI(status) {
+  const dot = document.getElementById('sync-dot');
+  const lbl = document.getElementById('sync-label');
+  if (!dot || !lbl) return;
+  if (status === 'live' && roomCode) {
+    dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse';
+    lbl.textContent = `LIVE: ${roomCode}`;
+  } else if (status === 'ready') {
+    dot.className = 'w-2.5 h-2.5 rounded-full bg-sky-400';
+    lbl.textContent = 'Sync Ready';
+  } else {
+    dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
+    lbl.textContent = 'Local';
+  }
+}
+
+function getRoomDocRef(code) {
+  return doc(db, 'artifacts', appId, 'public', 'data', 'beika_rooms', code);
+}
+
+async function pushSyncState(extraEvent = null) {
+  if (!db || !currentUser || !roomCode || isApplyingRemote) return;
+  try {
+    const payload = {
+      updatedAt: Date.now(),
+      updatedBy: STATE.role,
+      score: STATE.score,
+      shields: STATE.shields,
+      hints: STATE.hints,
+      shieldArmed: STATE.shieldArmed,
+      unlocked: STATE.unlocked,
+      jigsawPlaced: STATE.jigsawPlaced,
+      bonusClaimed: STATE.bonusClaimed,
+      currentView: STATE.currentView,
+      mode: STATE.mode,
+      case1Sub: STATE.case1Sub,
+      selectedHouse: STATE.selectedHouse,
+      selectedVehicle: STATE.selectedVehicle,
+      conanPos: STATE.conanPos,
+      c1ShowSample: STATE.c1ShowSample,
+      c2Idx: STATE.c2Idx,
+      c2Picked: STATE.c2Picked,
+      c2Checked: STATE.c2Checked,
+      c3Idx: STATE.c3Idx,
+      c3Selected: STATE.c3Selected,
+      c4Idx: STATE.c4Idx,
+      c4Selected: STATE.c4Selected,
+      c5Idx: STATE.c5Idx,
+      c5Selected: STATE.c5Selected,
+      lastEvent: extraEvent || null
+    };
+    await setDoc(getRoomDocRef(roomCode), payload);
+  } catch (e) {
+    console.warn('Sync push error:', e);
+  }
+}
+
+function joinRoom(code) {
+  if (!db || !currentUser) {
+    showToast('Đang ở chế độ Local (chưa có kết nối cloud).', 'info');
+    return;
+  }
+  if (unsubRoom) unsubRoom();
+  roomCode = code.replace(/[^A-Z0-9]/g, '').slice(0, 10) || 'BEIKA7';
+  updateSyncUI('live');
+  const shareBox = document.getElementById('share-link-box');
+  const shareInput = document.getElementById('share-link-input');
+  if (shareBox && shareInput) {
+    const u = new URL(window.location.href);
+    u.searchParams.set('room', roomCode);
+    shareInput.value = u.toString();
+    shareBox.classList.remove('hidden');
+  }
+
+  unsubRoom = onSnapshot(getRoomDocRef(roomCode), (snap) => {
+    if (!snap.exists()) {
+      pushSyncState();
+      return;
+    }
+    const d = snap.data();
+    isApplyingRemote = true;
+    STATE.score = d.score ?? STATE.score;
+    STATE.shields = d.shields ?? STATE.shields;
+    STATE.hints = d.hints ?? STATE.hints;
+    STATE.shieldArmed = d.shieldArmed ?? false;
+    STATE.unlocked = Array.isArray(d.unlocked) ? d.unlocked : STATE.unlocked;
+    STATE.jigsawPlaced = Array.isArray(d.jigsawPlaced) ? d.jigsawPlaced : STATE.jigsawPlaced;
+    STATE.bonusClaimed = d.bonusClaimed ?? false;
+    STATE.currentView = d.currentView ?? 'home';
+    STATE.mode = d.mode ?? 'theory';
+    STATE.case1Sub = d.case1Sub ?? '1A';
+    STATE.selectedHouse = d.selectedHouse ?? null;
+    STATE.selectedVehicle = d.selectedVehicle ?? 'car';
+    STATE.conanPos = d.conanPos ?? { x: 50, y: 50 };
+    STATE.c1ShowSample = d.c1ShowSample ?? false;
+    STATE.c2Idx = d.c2Idx ?? 0;
+    STATE.c2Picked = Array.isArray(d.c2Picked) ? d.c2Picked : [];
+    STATE.c2Checked = d.c2Checked ?? false;
+    STATE.c3Idx = d.c3Idx ?? 0;
+    STATE.c3Selected = d.c3Selected ?? null;
+    STATE.c4Idx = d.c4Idx ?? 0;
+    STATE.c4Selected = d.c4Selected ?? null;
+    STATE.c5Idx = d.c5Idx ?? 0;
+    STATE.c5Selected = d.c5Selected ?? null;
+
+    updateHUD();
+    renderCurrentView();
+    if (d.lastEvent === 'dart') {
+      const c = document.getElementById('c2-conan');
+      const m = document.getElementById('c2-mouri');
+      if (c && m) fireDart(c, m, null);
+    }
+    isApplyingRemote = false;
+  }, (err) => {
+    console.error('onSnapshot error:', err);
+  });
+
+  showToast(`🌐 Đã đồng bộ phòng: ${roomCode}`, 'good');
+}
+
+window.openRoomModal = function() {
+  SFX.click();
+  const m = document.getElementById('room-modal');
+  m.classList.remove('hidden'); m.classList.add('flex');
+};
+window.closeRoomModal = function() {
+  SFX.click();
+  const m = document.getElementById('room-modal');
+  m.classList.add('hidden'); m.classList.remove('flex');
+};
+window.joinRoomFromInput = function() {
+  const val = (document.getElementById('room-input').value || '').trim().toUpperCase();
+  if (!val) { showToast('Hãy nhập mã phòng!', 'info'); return; }
+  joinRoom(val);
+};
+window.createRandomRoom = function() {
+  const code = 'BEIKA' + Math.floor(100 + Math.random() * 900);
+  document.getElementById('room-input').value = code;
+  joinRoom(code);
+};
+window.leaveRoom = function() {
+  if (unsubRoom) unsubRoom();
+  unsubRoom = null;
+  roomCode = null;
+  document.getElementById('share-link-box').classList.add('hidden');
+  updateSyncUI(db ? 'ready' : 'local');
+  closeRoomModal();
+  showToast('Đã chuyển về chế độ Offline (Local)', 'info');
+};
+window.copyShareLink = function() {
+  const inp = document.getElementById('share-link-input');
+  inp.select();
+  document.execCommand('copy');
+  showToast('📋 Đã copy link phòng học!', 'good');
+};
+
+/* =========================================================
+   2. WEB AUDIO API SOUND ENGINE
+========================================================= */
+const SFX = (() => {
+  let ctx = null, muted = false;
+  function ensure() {
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) ctx = new AC();
+    }
+    if (ctx && ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+  function tone(freq, type = 'sine', dur = 0.12, gainVal = 0.14, delay = 0, endFreq = null) {
+    if (muted) return;
+    const c = ensure(); if (!c) return;
+    const now = c.currentTime + delay;
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, now);
+    if (endFreq) o.frequency.exponentialRampToValueAtTime(endFreq, now + dur);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(gainVal, now + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    o.connect(g); g.connect(c.destination);
+    o.start(now); o.stop(now + dur + 0.02);
+  }
+  return {
+    toggleMute() { muted = !muted; return muted; },
+    click() { tone(620, 'triangle', 0.06, 0.08, 0, 480); },
+    correct() {
+      tone(523.25, 'triangle', 0.12, 0.14, 0);
+      tone(659.25, 'triangle', 0.12, 0.14, 0.09);
+      tone(783.99, 'triangle', 0.22, 0.15, 0.18);
+    },
+    wrong() {
+      tone(220, 'sawtooth', 0.16, 0.12, 0, 175);
+      tone(160, 'sawtooth', 0.24, 0.12, 0.14, 115);
+    },
+    shield() {
+      tone(440, 'sine', 0.18, 0.15, 0, 880);
+      tone(660, 'triangle', 0.25, 0.12, 0.08, 990);
+    },
+    dart() {
+      tone(1250, 'sawtooth', 0.18, 0.12, 0, 260);
+      tone(720, 'triangle', 0.2, 0.09, 0.04, 180);
+    },
+    walk() {
+      tone(190, 'triangle', 0.07, 0.09, 0);
+      tone(165, 'triangle', 0.07, 0.09, 0.16);
+      tone(190, 'triangle', 0.07, 0.09, 0.32);
+    },
+    vehicle(type) {
+      if (type === 'plane') { tone(220, 'sawtooth', 0.5, 0.08, 0, 620); }
+      else if (type === 'bike') { tone(1100, 'sine', 0.1, 0.11, 0); tone(1320, 'sine', 0.12, 0.11, 0.11); }
+      else if (type === 'bus') { tone(110, 'square', 0.32, 0.06, 0, 145); }
+      else if (type === 'foot') { this.walk(); }
+      else { tone(130, 'sawtooth', 0.35, 0.07, 0, 240); }
+    },
+    piece() { [523, 659, 784, 1046].forEach((f, i) => tone(f, 'triangle', 0.18, 0.14, i * 0.08)); },
+    fanfare() {
+      const notes = [523.25, 523.25, 659.25, 783.99, 659.25, 1046.5];
+      const delays = [0, 0.14, 0.28, 0.42, 0.62, 0.78];
+      const durs = [0.12, 0.12, 0.12, 0.18, 0.14, 0.52];
+      notes.forEach((n, i) => tone(n, 'triangle', durs[i], 0.18, delays[i]));
+    }
+  };
+})();
+
+/* =========================================================
+   3. HAND-DRAWN SVG LINE-ART PORTRAITS
+========================================================= */
+function getConanSVG() {
+  return `<svg viewBox="0 0 180 205" class="w-full h-full anim-breathe" fill="none" stroke="#0f172a" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="90" cy="196" rx="44" ry="7" fill="#0f172a" opacity="0.22" stroke="none"/>
+    <path d="M52 194 C48 164 54 138 66 126 L114 126 C126 138 132 164 128 194 Z" fill="#1e3a8a" stroke-width="3"/>
+    <path d="M74 126 L90 152 L106 126 Z" fill="#f8fafc" stroke-width="2.5"/>
+    <path d="M90 137 L72 129 C68 134 68 142 72 146 Z" fill="#e11d48" stroke-width="2.5"/>
+    <path d="M90 137 L108 129 C112 134 112 142 108 146 Z" fill="#e11d48" stroke-width="2.5"/>
+    <circle cx="90" cy="137" r="4.8" fill="#be123c" stroke-width="2.2"/>
+    <path d="M81 114 L81 128 Q90 132 99 128 L99 114" fill="#fed7aa" stroke-width="2.5"/>
+    <path d="M54 78 C52 106 66 121 90 121 C114 121 128 106 126 78 C126 52 110 38 90 38 C70 38 54 52 54 78 Z" fill="#ffedd5" stroke-width="3"/>
+    <g class="anim-blink">
+      <ellipse cx="75" cy="84" rx="7" ry="8.8" fill="#0f172a"/><circle cx="77" cy="81" r="2.6" fill="#fff" stroke="none"/>
+      <ellipse cx="105" cy="84" rx="7" ry="8.8" fill="#0f172a"/><circle cx="107" cy="81" r="2.6" fill="#fff" stroke="none"/>
+    </g>
+    <path d="M58 75 C58 69 86 69 86 75 L86 91 C86 97 58 97 58 91 Z" fill="rgba(224,242,254,0.35)" stroke="#0f172a" stroke-width="2.8"/>
+    <path d="M94 75 C94 69 122 69 122 75 L122 91 C122 97 94 97 94 91 Z" fill="rgba(224,242,254,0.35)" stroke="#0f172a" stroke-width="2.8"/>
+    <path d="M86 82 Q90 79 94 82" stroke-width="2.6"/>
+    <path d="M62 78 L72 90 M67 75 L77 87" stroke="#fff" stroke-width="2.8" class="anim-glint"/>
+    <path d="M82 106 Q92 111 102 103" stroke-width="2.4"/>
+    <path d="M50 74 C44 58 46 38 60 28 C55 20 68 14 78 24 C84 10 100 8 104 22 C118 14 130 24 124 38 C138 42 140 60 128 74 C122 56 108 48 92 50 C76 48 60 56 50 74 Z" fill="#1e293b" stroke-width="3"/>
+    <path d="M92 22 C96 8 112 6 110 18" stroke="#0f172a" stroke-width="3" fill="#1e293b"/>
+  </svg>`;
+}
+
+function getMouriSVG(dizzy = false) {
+  return `<svg viewBox="0 0 180 205" class="w-full h-full ${dizzy ? 'anim-dizzy' : 'anim-breathe'}" fill="none" stroke="#0f172a" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="90" cy="196" rx="46" ry="7" fill="#0f172a" opacity="0.22" stroke="none"/>
+    <path d="M44 194 C40 158 50 132 66 122 L114 122 C130 132 140 158 136 194 Z" fill="#475569" stroke-width="3"/>
+    <path d="M74 122 L90 154 L106 122 Z" fill="#f8fafc" stroke-width="2.5"/>
+    <path d="M90 127 L85 134 L90 152 L95 134 Z" fill="#0284c7" stroke-width="2.2"/>
+    <path d="M80 110 L80 126 Q90 131 100 126 L100 110" fill="#fed7aa" stroke-width="2.5"/>
+    <path d="M58 68 C56 96 68 116 90 116 C112 116 124 96 122 68 C122 46 108 36 90 36 C72 36 58 46 58 68 Z" fill="#ffedd5" stroke-width="3"/>
+    <path d="M55 68 C50 42 64 26 90 26 C116 26 130 42 125 68 C120 50 106 42 90 44 C74 42 60 50 55 68 Z" fill="#0f172a" stroke-width="2.8"/>
+    ${dizzy ? `
+      <path d="M72 78 m-6 0 a6 6 0 1 0 12 0 a4 4 0 1 0 -8 0" stroke="#0f172a" stroke-width="2.4"/>
+      <path d="M108 78 m-6 0 a6 6 0 1 0 12 0 a4 4 0 1 0 -8 0" stroke="#0f172a" stroke-width="2.4"/>
+      <text x="122" y="44" font-size="18" font-weight="900" fill="#fbbf24" stroke="none">Zzz...</text>
+    ` : `
+      <g class="anim-blink">
+        <path d="M66 78 Q74 74 82 78" stroke-width="2.6"/><circle cx="74" cy="80" r="3" fill="#0f172a"/>
+        <path d="M98 78 Q106 74 114 78" stroke-width="2.6"/><circle cx="106" cy="80" r="3" fill="#0f172a"/>
+      </g>
+    `}
+    <path d="M72 98 C78 90 86 92 90 96 C94 92 102 90 108 98 C100 102 94 99 90 99 C86 99 80 102 72 98 Z" fill="#0f172a" stroke-width="2"/>
+  </svg>`;
+}
+
+function getAgasaSVG() {
+  return `<svg viewBox="0 0 120 120" class="w-full h-full anim-breathe" fill="none" stroke="#0f172a" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M22 116 C22 92 38 82 60 82 C82 82 98 92 98 116 Z" fill="#f8fafc" stroke-width="2.8"/>
+    <path d="M52 82 L60 100 L68 82 Z" fill="#f59e0b" stroke-width="2"/>
+    <path d="M28 58 C24 38 36 22 60 22 C84 22 96 38 92 58 C92 78 78 88 60 88 C42 88 28 78 28 58 Z" fill="#ffedd5" stroke-width="2.8"/>
+    <path d="M26 52 C18 52 18 66 28 68 C24 62 24 56 26 52 Z" fill="#f1f5f9" stroke-width="2.4"/>
+    <path d="M94 52 C102 52 102 66 92 68 C96 62 96 56 94 52 Z" fill="#f1f5f9" stroke-width="2.4"/>
+    <g class="anim-blink">
+      <circle cx="46" cy="54" r="10" fill="rgba(224,242,254,0.45)" stroke-width="2.5"/>
+      <circle cx="74" cy="54" r="10" fill="rgba(224,242,254,0.45)" stroke-width="2.5"/>
+      <circle cx="46" cy="54" r="2.6" fill="#0f172a"/><circle cx="74" cy="54" r="2.6" fill="#0f172a"/>
+    </g>
+    <line x1="56" y1="54" x2="64" y2="54" stroke-width="2.4"/>
+    <path d="M36 72 C44 64 54 66 60 70 C66 66 76 64 84 72 C76 80 66 78 60 75 C54 78 44 80 36 72 Z" fill="#ffffff" stroke-width="2.4"/>
+  </svg>`;
+}
+
+function getAyumiSVG() {
+  return `<svg viewBox="0 0 120 120" class="w-full h-full anim-breathe" fill="none" stroke="#0f172a" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M26 116 C28 94 40 84 60 84 C80 84 92 94 94 116 Z" fill="#fb7185" stroke-width="2.8"/>
+    <path d="M28 56 C28 32 42 22 60 22 C78 22 92 32 92 56 C92 78 78 88 60 88 C42 88 28 78 28 56 Z" fill="#ffedd5" stroke-width="2.8"/>
+    <path d="M24 58 C22 30 38 16 60 16 C82 16 98 30 96 58 L98 76 C92 72 88 68 88 54 C80 42 40 42 32 54 C32 68 28 72 22 76 Z" fill="#78350f" stroke-width="2.6"/>
+    <path d="M30 40 Q60 28 90 40" stroke="#facc15" stroke-width="6"/>
+    <g class="anim-blink">
+      <ellipse cx="47" cy="58" rx="4.5" ry="6" fill="#0f172a"/><circle cx="48" cy="56" r="1.8" fill="#fff" stroke="none"/>
+      <ellipse cx="73" cy="58" rx="4.5" ry="6" fill="#0f172a"/><circle cx="74" cy="56" r="1.8" fill="#fff" stroke="none"/>
+    </g>
+    <path d="M51 72 Q60 80 69 72" stroke-width="2.4"/>
+  </svg>`;
+}
+
+function getGentaSVG() {
+  return `<svg viewBox="0 0 120 120" class="w-full h-full anim-breathe" fill="none" stroke="#0f172a" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M18 116 C18 90 36 80 60 80 C84 80 102 90 102 116 Z" fill="#22c55e" stroke-width="2.8"/>
+    <path d="M24 58 C22 34 38 22 60 22 C82 22 98 34 96 58 C96 80 80 92 60 92 C40 92 24 80 24 58 Z" fill="#ffedd5" stroke-width="2.8"/>
+    <path d="M26 48 C28 24 44 16 60 16 C76 16 92 24 94 48 C82 32 70 30 60 36 C50 30 38 32 26 48 Z" fill="#0f172a" stroke-width="2.6"/>
+    <path d="M50 18 L60 8 L68 18" fill="#0f172a" stroke-width="2.4"/>
+    <g class="anim-blink">
+      <circle cx="46" cy="58" r="4" fill="#0f172a"/>
+      <circle cx="74" cy="58" r="4" fill="#0f172a"/>
+    </g>
+    <path d="M48 74 Q60 83 72 74 Z" fill="#f43f5e" stroke-width="2.2"/>
+  </svg>`;
+}
+
+function getMitsuhikoSVG() {
+  return `<svg viewBox="0 0 120 120" class="w-full h-full anim-breathe" fill="none" stroke="#0f172a" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M26 116 C28 94 40 84 60 84 C80 84 92 94 94 116 Z" fill="#38bdf8" stroke-width="2.8"/>
+    <path d="M30 56 C28 34 42 22 60 22 C78 22 92 34 90 56 C90 78 76 88 60 88 C44 88 30 78 30 56 Z" fill="#ffedd5" stroke-width="2.8"/>
+    <circle cx="28" cy="58" r="6" fill="#ffedd5" stroke-width="2.4"/>
+    <circle cx="92" cy="58" r="6" fill="#ffedd5" stroke-width="2.4"/>
+    <path d="M28 50 C26 24 44 16 60 16 C76 16 94 24 92 50 C82 34 68 32 60 40 C50 32 36 34 28 50 Z" fill="#334155" stroke-width="2.6"/>
+    <g class="anim-blink">
+      <ellipse cx="47" cy="58" rx="4" ry="5.5" fill="#0f172a"/>
+      <ellipse cx="73" cy="58" rx="4" ry="5.5" fill="#0f172a"/>
+    </g>
+    <path d="M53 73 Q60 79 67 73" stroke-width="2.4"/>
+  </svg>`;
+}
+
+function getVehicleBadge(type) {
+  const map = {
+    car: '🚗 Car',
+    bike: '🚲 Bike',
+    foot: '🚶 Walk',
+    bus: '🚌 Bus',
+    plane: '✈️ Plane'
+  };
+  return map[type] || '🚗 Car';
+}
+
+/* =========================================================
+   4. GLOBAL GAME STATE
+========================================================= */
+const STATE = {
+  role: 'teacher',
+  score: 0,
+  shields: 3,
+  hints: 3,
+  shieldArmed: false,
+  unlocked: [false, false, false, false, false],
+  jigsawPlaced: [false, false, false, false, false],
+  bonusClaimed: false,
+  currentView: 'home',
+  mode: 'theory',
+  case1Sub: '1A',
+  selectedHouse: null,
+  selectedVehicle: 'car',
+  conanPos: { x: 50, y: 50 },
+  c1ShowSample: false,
+  c2Idx: 0,
+  c2Picked: [],
+  c2Checked: false,
+  c2Dizzy: false,
+  c3Idx: 0,
+  c3Selected: null,
+  c4Idx: 0,
+  c4Selected: null,
+  c5Idx: 0,
+  c5Selected: null
+};
+
+const HOUSES = [
+  { id: 'agasa', name: "Prof. Agasa's House", vn: "Nhà Bác Tiến sĩ Agasa", dist: "800m", time: "10 minutes", svg: getAgasaSVG, x: 18, y: 24, path: "M 50 50 Q 32 32 18 24" },
+  { id: 'ayumi', name: "Ayumi's House", vn: "Nhà Ayumi", dist: "1.2 km", time: "15 minutes", svg: getAyumiSVG, x: 82, y: 24, path: "M 50 50 Q 68 32 82 24" },
+  { id: 'genta', name: "Genta's House", vn: "Nhà Genta", dist: "500m", time: "20 minutes", svg: getGentaSVG, x: 18, y: 78, path: "M 50 50 Q 30 68 18 78" },
+  { id: 'mitsuhiko', name: "Mitsuhiko's House", vn: "Nhà Mitsuhiko", dist: "2 km", time: "30 minutes", svg: getMitsuhikoSVG, x: 82, y: 78, path: "M 50 50 Q 70 68 82 78" }
+];
+
+const VEHICLES = [
+  { id: 'car', label: '🚗 Car', verb: 'drives', phrase: 'by car', ex: (h) => `Conan's dad drives to ${h} (travels by car).` },
+  { id: 'bike', label: '🚲 Bike', verb: 'cycles', phrase: 'by bike', ex: (h) => `Conan cycles to ${h} (goes by bike).` },
+  { id: 'foot', label: '🚶 Walk', verb: 'walks', phrase: 'on foot', ex: (h) => `Ayumi walks to ${h} (goes on foot).` },
+  { id: 'bus', label: '🚌 Bus', verb: 'takes a bus', phrase: 'by bus', ex: (h) => `The Detective Boys go to ${h} by bus.` },
+  { id: 'plane', label: '✈️ Plane', verb: 'flies', phrase: 'by plane', ex: (h) => `They fly to ${h} (take a flight / go by plane).` }
+];
+
+function updateHUD() {
+  document.getElementById('hud-score').textContent = STATE.score;
+  document.getElementById('hud-shields').textContent = STATE.shields;
+  document.getElementById('hud-hints').textContent = STATE.hints;
+  document.getElementById('btn-role').innerHTML = STATE.role === 'teacher' ? '👨‍🏫 Teacher' : '🧒 Student';
+  const sBtn = document.getElementById('btn-shield');
+  sBtn.className = STATE.shieldArmed
+    ? 'px-2 py-1 rounded-lg bg-sky-500 border-2 border-white text-white font-bold text-xs flex items-center gap-1 cursor-pointer anim-glow'
+    : 'px-2 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/50 text-sky-300 font-bold text-xs flex items-center gap-1 cursor-pointer';
+  for (let i = 0; i < 5; i++) {
+    const el = document.getElementById(`hud-p${i + 1}`);
+    if (STATE.unlocked[i]) { el.classList.add('unlocked'); el.textContent = '★'; }
+    else { el.classList.remove('unlocked'); el.textContent = i + 1; }
+  }
+}
+
+window.toggleRole = function() {
+  SFX.click();
+  STATE.role = STATE.role === 'teacher' ? 'student' : 'teacher';
+  updateHUD();
+  showToast(STATE.role === 'teacher' ? '👨‍🏫 Đã chuyển sang chế độ Giảng viên' : '🧒 Đã chuyển sang chế độ Học sinh', 'info');
+};
+
+function addScore(p) { STATE.score += p; updateHUD(); pushSyncState(); }
+
+let toastTimer = null;
+function showToast(msg, tone = 'info') {
+  const bar = document.getElementById('toast-bar'), inner = document.getElementById('toast-inner');
+  const map = {
+    good: 'bg-emerald-600 text-white border-emerald-300',
+    bad: 'bg-rose-600 text-white border-rose-300',
+    shield: 'bg-sky-600 text-white border-sky-200',
+    gold: 'bg-amber-500 text-slate-950 border-yellow-200',
+    info: 'bg-slate-900 text-white border-amber-400'
+  };
+  inner.className = `px-5 py-2.5 rounded-full font-bold text-sm shadow-2xl border flex items-center gap-2 ${map[tone] || map.info}`;
+  inner.innerHTML = msg;
+  bar.style.opacity = '1'; bar.style.transform = 'translate(-50%, 0)';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { bar.style.opacity = '0'; bar.style.transform = 'translate(-50%, -8px)'; }, 2600);
+}
+
+window.toggleMute = function() {
+  const m = SFX.toggleMute();
+  document.getElementById('mute-icon').textContent = m ? '🔇' : '🔊';
+  showToast(m ? 'Đã tắt âm thanh' : 'Đã bật âm thanh', 'info');
+};
+
+window.toggleShield = function() {
+  SFX.click();
+  if (STATE.shields <= 0) { showToast('Hết Khiên bảo vệ!', 'bad'); return; }
+  STATE.shieldArmed = !STATE.shieldArmed;
+  updateHUD(); pushSyncState();
+  showToast(STATE.shieldArmed ? '🛡️ Đã bật Khiên! Chặn 1 lần trừ điểm.' : 'Đã tạm tắt Khiên', 'shield');
+};
+
+function handleWrong(penalty = 10, msg = 'Chưa chính xác!') {
+  if (STATE.shieldArmed && STATE.shields > 0) {
+    STATE.shieldArmed = false; STATE.shields -= 1;
+    SFX.shield(); updateHUD(); pushSyncState();
+    showToast('🛡️ Khiên bảo vệ đã đỡ! Không bị trừ điểm!', 'shield');
+    return;
+  }
+  SFX.wrong();
+  STATE.score = Math.max(0, STATE.score - penalty);
+  updateHUD(); pushSyncState();
+  showToast(`${msg} (-${penalty} pts)`, 'bad');
+}
+
+let currentHintFn = () => showToast('🔍 Đọc kỹ công thức trong khung Lý thuyết nhé!', 'info');
+window.useHint = function() {
+  SFX.click();
+  if (STATE.hints <= 0) { showToast('Đã dùng hết Kính lúp gợi ý!', 'bad'); return; }
+  STATE.hints -= 1; updateHUD(); pushSyncState(); currentHintFn();
+};
+
+function unlockPiece(idx) {
+  if (!STATE.unlocked[idx]) {
+    STATE.unlocked[idx] = true;
+    SFX.piece(); updateHUD(); pushSyncState();
+    showToast(`🧩 Đã mở khóa Mảnh ghép #${idx + 1}!`, 'gold');
+    launchConfetti(50);
+  }
+}
+
+/* =========================================================
+   5. DART & CONFETTI ANIMATIONS
+========================================================= */
+function fireDart(fromEl, toEl, onImpact) {
+  if (!fromEl || !toEl) { if (onImpact) onImpact(); return; }
+  SFX.dart();
+  const r1 = fromEl.getBoundingClientRect(), r2 = toEl.getBoundingClientRect();
+  const sx = r1.left + r1.width * 0.85, sy = r1.top + r1.height * 0.45;
+  const ex = r2.left + r2.width * 0.5, ey = r2.top + r2.height * 0.35;
+  const d = document.createElement('div');
+  d.className = 'dart-projectile';
+  d.style.left = sx + 'px'; d.style.top = sy + 'px';
+  d.innerHTML = `<svg width="46" height="14" viewBox="0 0 46 14"><line x1="2" y1="7" x2="36" y2="7" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/><polygon points="34,2 45,7 34,12" fill="#e11d48"/><circle cx="6" cy="7" r="4" fill="#fef08a"/></svg>`;
+  document.body.appendChild(d);
+  requestAnimationFrame(() => {
+    const a = Math.atan2(ey - sy, ex - sx) * (180 / Math.PI);
+    d.style.transform = `rotate(${a}deg)`;
+    d.style.left = ex + 'px'; d.style.top = ey + 'px';
+  });
+  setTimeout(() => {
+    d.remove();
+    const w = document.createElement('div');
+    w.className = 'shockwave';
+    w.style.left = (ex - 23) + 'px'; w.style.top = (ey - 23) + 'px';
+    document.body.appendChild(w);
+    setTimeout(() => w.remove(), 680);
+    if (onImpact) onImpact();
+  }, 560);
+}
+
+function launchConfetti(count = 90) {
+  const c = document.getElementById('confetti-canvas'), ctx = c.getContext('2d');
+  c.width = window.innerWidth; c.height = window.innerHeight;
+  const cols = ['#f59e0b', '#e11d48', '#0ea5e9', '#10b981', '#fef08a', '#ffffff'];
+  const ps = Array.from({ length: count }, () => ({
+    x: c.width * 0.5 + (Math.random() - 0.5) * 280, y: c.height * 0.3,
+    vx: (Math.random() - 0.5) * 14, vy: -6 - Math.random() * 10,
+    s: 6 + Math.random() * 7, col: cols[Math.floor(Math.random() * cols.length)],
+    r: Math.random() * 360, vr: (Math.random() - 0.5) * 12, life: 85 + Math.random() * 40
+  }));
+  function frame() {
+    ctx.clearRect(0, 0, c.width, c.height);
+    let alive = false;
+    ps.forEach(p => {
+      if (p.life <= 0) return; alive = true;
+      p.x += p.vx; p.y += p.vy; p.vy += 0.32; p.r += p.vr; p.life -= 1;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r * Math.PI / 180);
+      ctx.fillStyle = p.col; ctx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * 0.65); ctx.restore();
+    });
+    if (alive) requestAnimationFrame(frame); else ctx.clearRect(0, 0, c.width, c.height);
+  }
+  requestAnimationFrame(frame);
+}
+
+/* =========================================================
+   6. FULL THEORY CARDS (Doraemon-Style Visual Pedagogy)
+========================================================= */
+const THEORY = {
+  '1A': `
+    <div class="text-rose-600 font-bold text-xs uppercase tracking-wider mb-1">📖 Theory 1A • Unit 7: Khoảng cách (Distance)</div>
+    <h2 class="font-display text-2xl font-bold text-slate-900 mb-3">2 Cách Hỏi &amp; Trả Lời Khoảng Cách</h2>
+    <div class="grid md:grid-cols-2 gap-4 text-sm">
+      <div class="bg-sky-50 border border-sky-200 rounded-xl p-4">
+        <div class="font-bold text-sky-900 mb-1">Cách 1: How far / It is...</div>
+        <div class="font-mono text-xs bg-white p-2.5 rounded-lg border border-sky-200 mb-2">
+          <strong>Q:</strong> How far is it from A to B?<br>
+          <strong>A:</strong> It is (about) [distance] from A to B.
+        </div>
+        <p class="text-xs text-slate-700"><em>Ex: It is about 800m from Conan's house to Prof. Agasa's house.</em></p>
+      </div>
+      <div class="bg-amber-50 border border-amber-200 rounded-xl p-4">
+        <div class="font-bold text-amber-900 mb-1">Cách 2: What is the distance between...?</div>
+        <div class="font-mono text-xs bg-white p-2.5 rounded-lg border border-amber-200 mb-2">
+          <strong>Q:</strong> What is the distance between A and B?<br>
+          <strong>A:</strong> The distance between A and B is (about) [distance].
+        </div>
+        <p class="text-xs text-slate-700"><em>Ex: The distance between Conan's house and Agasa's house is about 800m.</em></p>
+      </div>
+    </div>`,
+  '1B': `
+    <div class="text-rose-600 font-bold text-xs uppercase tracking-wider mb-1">📖 Theory 1B • Unit 7: Thời gian (Time)</div>
+    <h2 class="font-display text-2xl font-bold text-slate-900 mb-3">2 Cách Nói Thời Gian Di Chuyển</h2>
+    <div class="grid md:grid-cols-2 gap-4 text-sm">
+      <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4">
+        <div class="font-bold text-emerald-900 mb-1">Cách 1: It takes (sb) + time + to V</div>
+        <div class="font-mono text-xs bg-white p-2.5 rounded-lg border border-emerald-200 mb-2">
+          <strong>Q:</strong> How long does it take (sb) to V...?<br>
+          <strong>A:</strong> It takes (sb) [time] to V...
+        </div>
+        <p class="text-xs text-slate-700"><em>Ex: It takes Conan 10 minutes to go to Prof. Agasa's house.</em></p>
+      </div>
+      <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-4">
+        <div class="font-bold text-indigo-900 mb-1">Cách 2: (sb) spends + time + V-ing</div>
+        <div class="font-mono text-xs bg-white p-2.5 rounded-lg border border-indigo-200 mb-2">
+          <strong>Q:</strong> How much time does (sb) spend V-ing...?<br>
+          <strong>A:</strong> (sb) spends [time] V-ing...
+        </div>
+        <p class="text-xs text-slate-700"><em>Ex: Conan spends 10 minutes going to Prof. Agasa's house.</em></p>
+      </div>
+    </div>`,
+  '1C': `
+    <div class="text-rose-600 font-bold text-xs uppercase tracking-wider mb-1">📖 Theory 1C • Unit 7: Phương tiện (Transport)</div>
+    <h2 class="font-display text-2xl font-bold text-slate-900 mb-3">by + [Phương tiện] ⟺ Động từ tương ứng</h2>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
+      <div class="bg-rose-50 border border-rose-200 rounded-xl p-3"><strong>by car</strong> ⟺ <strong>drive</strong><br><span class="text-xs text-slate-600">He drives to work.</span></div>
+      <div class="bg-sky-50 border border-sky-200 rounded-xl p-3"><strong>by plane</strong> ⟺ <strong>fly</strong><br><span class="text-xs text-slate-600">She flies to Da Nang.</span></div>
+      <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3"><strong>by bike</strong> ⟺ <strong>cycle</strong><br><span class="text-xs text-slate-600">They cycle to school.</span></div>
+      <div class="bg-amber-50 border border-amber-200 rounded-xl p-3"><strong>on foot</strong> ⟺ <strong>walk</strong><br><span class="text-xs text-slate-600">Ayumi walks home.</span></div>
+    </div>`,
+  'case2': `
+    <div class="text-rose-600 font-bold text-xs uppercase tracking-wider mb-1">📖 Theory Case 2 • Unit 8: Liên từ tương phản</div>
+    <h2 class="font-display text-2xl font-bold text-slate-900 mb-3">Although / Even though / Though vs. However</h2>
+    <div class="grid md:grid-cols-2 gap-4 text-sm">
+      <div class="bg-rose-50 border border-rose-200 rounded-xl p-4">
+        <div class="font-bold text-rose-900 mb-1">Although / Even though / Though (Mặc dù)</div>
+        <div class="font-mono text-xs bg-white p-2 rounded border border-rose-200 mb-2"><strong>Although / Though + S + V, S + V.</strong></div>
+        <p class="text-xs text-slate-700"><em>Ex: Although the film was scary, I enjoyed watching it.</em></p>
+        <p class="mt-2 text-xs font-bold text-rose-700 bg-rose-100 p-2 rounded">⚠️ BẪY THI: KHÔNG dùng "but" trong câu đã có "Although / Though"!</p>
+      </div>
+      <div class="bg-sky-50 border border-sky-200 rounded-xl p-4">
+        <div class="font-bold text-sky-900 mb-1">However (Tuy nhiên)</div>
+        <div class="font-mono text-xs bg-white p-2 rounded border border-sky-200 mb-2"><strong>S + V. However, S + V.</strong><br>hoặc <strong>S + V; however, S + V.</strong></div>
+        <p class="text-xs text-slate-700"><em>Ex: The film was long. However, many people stayed until the end.</em></p>
+      </div>
+    </div>`,
+  'case3': `
+    <div class="text-rose-600 font-bold text-xs uppercase tracking-wider mb-1">📖 Theory Case 3 • Word Form: 4 Vị trí Tính từ</div>
+    <h2 class="font-display text-2xl font-bold text-slate-900 mb-3">4 Vị Trí Vàng Của Tính Từ (Adjective)</h2>
+    <div class="grid sm:grid-cols-2 gap-3 text-sm">
+      <div class="bg-amber-50 border border-amber-200 rounded-xl p-3"><strong>Cách 1: Đứng TRƯỚC Danh từ</strong><br><span class="text-xs font-mono">a/an/the + Adj + Noun</span><br><span class="text-xs"><em>Ex: a <strong>dangerous</strong> intersection</em></span></div>
+      <div class="bg-sky-50 border border-sky-200 rounded-xl p-3"><strong>Cách 2: Đứng SAU Động từ To Be</strong><br><span class="text-xs font-mono">S + is/are/was/were + Adj</span><br><span class="text-xs"><em>Ex: The road is very <strong>slippery</strong>.</em></span></div>
+      <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3"><strong>Cách 3: Đứng SAU Linking Verbs</strong><br><span class="text-xs font-mono">look/feel/taste/sound/smell/seem/become/get + Adj</span><br><span class="text-xs"><em>Ex: The soup tastes <strong>delicious</strong>.</em></span></div>
+      <div class="bg-rose-50 border border-rose-200 rounded-xl p-3"><strong>Cách 4: Make / Keep / Find + O + Adj</strong><br><span class="text-xs font-mono">S + make/keep/find + O + Adj</span><br><span class="text-xs"><em>Ex: Seatbelts keep passengers <strong>safe</strong>.</em></span></div>
+    </div>`,
+  'case4': `
+    <div class="text-rose-600 font-bold text-xs uppercase tracking-wider mb-1">📖 Theory Case 4 • Word Families &amp; -ED / -ING</div>
+    <h2 class="font-display text-2xl font-bold text-slate-900 mb-3">DISTANCE, FLY, FINE &amp; Tính Từ Cảm Xúc</h2>
+    <div class="grid md:grid-cols-2 gap-4 text-xs">
+      <table class="w-full border-collapse bg-white rounded-lg overflow-hidden border border-slate-300">
+        <thead class="bg-slate-800 text-white"><tr><th class="p-2 text-left">Root</th><th class="p-2 text-left">Verb</th><th class="p-2 text-left">Noun</th><th class="p-2 text-left">Adj / Adv</th></tr></thead>
+        <tbody>
+          <tr class="border-b"><td class="p-2 font-bold">DISTANCE</td><td class="p-2">—</td><td class="p-2"><strong>distance</strong></td><td class="p-2"><strong>distant / distantly</strong></td></tr>
+          <tr class="border-b bg-slate-50"><td class="p-2 font-bold">FLY</td><td class="p-2"><strong>fly / flew / flown</strong></td><td class="p-2"><strong>flight / flyer</strong></td><td class="p-2">—</td></tr>
+          <tr><td class="p-2 font-bold">FINE</td><td class="p-2"><strong>fine</strong> (phạt tiền)</td><td class="p-2"><strong>fine</strong> (tiền phạt)</td><td class="p-2"><strong>fine / fined</strong></td></tr>
+        </tbody>
+      </table>
+      <div class="bg-violet-50 border border-violet-200 rounded-xl p-3 leading-relaxed">
+        <div class="font-bold text-violet-900 text-sm mb-1">-ED vs. -ING Adjectives</div>
+        <p>• <strong>-ED</strong> (<em>bored, interested, disappointed, excited, shocked</em>): <u>Cảm xúc của người</u> bị tác động.</p>
+        <p class="mt-1">• <strong>-ING</strong> (<em>boring, interesting, disappointing, exciting, shocking</em>): <u>Bản chất sự vật/sự việc</u> gây ra cảm xúc.</p>
+      </div>
+    </div>`,
+  'case5': `
+    <div class="text-rose-600 font-bold text-xs uppercase tracking-wider mb-1">📖 Tổng Hợp Nhanh • Unit 7 &amp; Unit 8</div>
+    <h2 class="font-display text-2xl font-bold text-slate-900 mb-3">Sẵn sàng mở Két thưởng +300 điểm!</h2>
+    <div class="grid sm:grid-cols-2 gap-3 text-sm">
+      <div class="bg-sky-50 border border-sky-200 rounded-xl p-3"><strong>Distance:</strong> How far...? ⟺ What is the distance between...?</div>
+      <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3"><strong>Time:</strong> It takes + time + to V ⟺ spend + time + V-ing</div>
+      <div class="bg-rose-50 border border-rose-200 rounded-xl p-3"><strong>Contrast:</strong> Although + S + V, S + V (NO but) | However, S + V</div>
+      <div class="bg-amber-50 border border-amber-200 rounded-xl p-3"><strong>Adj / Word Form:</strong> 4 vị trí Adj | Người <strong>-ed</strong>, Vật <strong>-ing</strong></div>
+    </div>`
+};
+
+window.openTheoryModal = function(key) {
+  SFX.click();
+  document.getElementById('theory-modal-body').innerHTML = THEORY[key] || '';
+  const m = document.getElementById('theory-modal');
+  m.classList.remove('hidden'); m.classList.add('flex');
+};
+window.closeTheoryModal = function() {
+  SFX.click();
+  const m = document.getElementById('theory-modal');
+  m.classList.add('hidden'); m.classList.remove('flex');
+};
+
+/* =========================================================
+   7. ROUTER & HOME SCREEN
+========================================================= */
+function renderCurrentView() {
+  if (STATE.currentView === 'home') renderHome();
+  else if (STATE.currentView === 'case1') renderCase1();
+  else if (STATE.currentView === 'case2') renderCase2();
+  else if (STATE.currentView === 'case3') renderCase3();
+  else if (STATE.currentView === 'case4') renderCase4();
+  else if (STATE.currentView === 'case5') renderCase5();
+  else if (STATE.currentView === 'jigsaw') openJigsaw(false);
+}
+
+window.goHome = function() {
+  SFX.click();
+  STATE.currentView = 'home';
+  renderHome();
+  pushSyncState();
+};
+
+function renderHome() {
+  const unlockedCount = STATE.unlocked.filter(Boolean).length;
+  const cases = [
+    { id: 'case1', num: 1, title: 'Beika Town Interactive Map', sub: '1A Distance • 1B Time • 1C Transport (Conan moves!)', icon: '🗺️', color: 'from-sky-500/20 to-blue-950/60 border-sky-400/40' },
+    { id: 'case2', num: 2, title: 'Cinema Curtain Mystery', sub: '10 Word-Block Rewrites (Although / However)', icon: '🎯', color: 'from-rose-500/20 to-rose-950/60 border-rose-400/40' },
+    { id: 'case3', num: 3, title: 'The Adjective Shield Lab', sub: '4 Adj Positions + Full 4-Option Explanations', icon: '🔬', color: 'from-amber-500/20 to-amber-950/60 border-amber-400/40' },
+    { id: 'case4', num: 4, title: 'Airport Radar & Feelings', sub: 'DISTANCE/FLY/FINE + -ed/-ing + Stamp Quiz', icon: '✈️', color: 'from-emerald-500/20 to-teal-950/60 border-emerald-400/40' },
+    { id: 'case5', num: 5, title: 'Final Deduction & Vault', sub: 'Final Quiz + 5-Piece Jigsaw (+300 Bonus)', icon: '🏆', color: 'from-violet-500/20 to-indigo-950/60 border-violet-400/40' }
+  ];
+
+  document.getElementById('app-root').innerHTML = `
+    <div class="rounded-3xl bg-slate-900/80 border border-slate-700/80 p-5 sm:p-7 mb-6 shadow-2xl">
+      <div class="grid lg:grid-cols-12 gap-6 items-center">
+        <div class="lg:col-span-7 space-y-3">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/15 border border-rose-400/40 text-rose-300 text-xs font-bold uppercase tracking-wider">
+            🌐 Live Sync Ready • Tiếng Anh 7 Global Success
+          </div>
+          <h1 class="font-display text-3xl sm:text-5xl font-black text-white leading-tight">
+            CONAN &amp; MOURI:<br>
+            <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-rose-400 to-sky-400">BEIKA TOWN MYSTERY</span>
+          </h1>
+          <p class="text-slate-300 text-sm sm:text-base max-w-2xl leading-relaxed">
+            Dạy học online cực cuốn: tạo <strong>Room Code</strong> để cô &amp; trò cùng bấm, cùng thấy Conan di chuyển trên bản đồ Beika Town, lý thuyết đầy đủ trước khi chơi và giải thích cả 4 đáp án!
+          </p>
+          <div class="flex flex-wrap gap-3 pt-1">
+            <button onclick="openCase('case1')" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold shadow-lg cursor-pointer">▶ Bắt đầu Case 1</button>
+            <button onclick="openRoomModal()" class="px-5 py-2.5 rounded-xl bg-sky-600/25 hover:bg-sky-600/40 border border-sky-400/50 text-sky-200 font-bold cursor-pointer">🌐 Tạo / Vào Phòng Live</button>
+            <button onclick="openJigsaw(true)" class="px-5 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-300 font-bold cursor-pointer">🧩 Jigsaw Vault (${unlockedCount}/5)</button>
+          </div>
+        </div>
+        <div class="lg:col-span-5 flex items-end justify-center gap-2">
+          <div class="w-32 sm:w-40">${getConanSVG()}</div>
+          <div class="w-32 sm:w-40">${getMouriSVG(false)}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      ${cases.map(c => `
+        <div onclick="openCase('${c.id}')" class="group cursor-pointer rounded-2xl p-5 bg-gradient-to-br ${c.color} border hover:scale-[1.02] transition-all shadow-lg flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-black px-2.5 py-0.5 rounded-full bg-slate-950/60 text-amber-300 border border-amber-400/30">CASE ${c.num}</span>
+              <span class="text-xs font-bold ${STATE.unlocked[c.num - 1] ? 'text-emerald-300' : 'text-slate-400'}">${STATE.unlocked[c.num - 1] ? '✓ Unlocked' : '🔒 Locked'}</span>
+            </div>
+            <div class="flex items-start gap-3">
+              <div class="text-3xl">${c.icon}</div>
+              <div>
+                <h3 class="font-display font-bold text-lg text-white group-hover:text-amber-200 transition">${c.title}</h3>
+                <p class="text-xs text-slate-300 mt-0.5">${c.sub}</p>
+              </div>
+            </div>
+          </div>
+          <div class="mt-4 pt-2 border-t border-white/10 text-right text-xs font-bold text-white">Enter Case →</div>
+        </div>`).join('')}
+    </div>`;
+}
+
+window.openCase = function(id) {
+  SFX.click();
+  STATE.currentView = id;
+  STATE.mode = 'theory';
+  if (id === 'case1') { STATE.case1Sub = '1A'; STATE.selectedHouse = null; STATE.conanPos = { x: 50, y: 50 }; STATE.c1ShowSample = false; }
+  if (id === 'case2') { STATE.c2Idx = 0; STATE.c2Picked = []; STATE.c2Checked = false; STATE.c2Dizzy = false; }
+  if (id === 'case3') { STATE.c3Idx = 0; STATE.c3Selected = null; }
+  if (id === 'case4') { STATE.c4Idx = 0; STATE.c4Selected = null; }
+  if (id === 'case5') { STATE.c5Idx = 0; STATE.c5Selected = null; }
+  renderCurrentView();
+  pushSyncState();
+};
+
+/* =========================================================
+   8. CASE 1: ANIMATED BEIKA TOWN MAP (CONAN REALLY MOVES!)
+========================================================= */
+function renderCase1() {
+  const sub = STATE.case1Sub;
+  const nav = `
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+      <div class="flex flex-wrap gap-2">
+        ${['1A', '1B', '1C'].map(k => {
+          const labels = { '1A': '1A. Distance', '1B': '1B. Time', '1C': '1C. Transport' };
+          return `<button onclick="switchC1Sub('${k}')"
+            class="px-3.5 py-1.5 rounded-lg text-xs font-bold border cursor-pointer transition ${sub === k ? 'bg-sky-500 text-white border-sky-300' : 'bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700'}">
+            ${labels[k]}
+          </button>`;
+        }).join('')}
+      </div>
+      <button onclick="openTheoryModal('${sub}')" class="px-3 py-1.5 rounded-lg bg-amber-500/20 border border-amber-400/50 text-amber-300 text-xs font-bold cursor-pointer">📖 Xem lại Lý thuyết</button>
+    </div>`;
+
+  if (STATE.mode === 'theory') {
+    currentHintFn = () => showToast('🔍 Đọc xong lý thuyết bấm "Start Map Game" nhé!', 'info');
+    document.getElementById('app-root').innerHTML = `
+      ${nav}
+      <div class="parchment-card rounded-2xl p-6 sm:p-7">
+        ${THEORY[sub]}
+        <div class="mt-6 flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200">
+          <div class="text-xs text-slate-600">🗺️ Bản đồ Beika Town: Conan sẽ <strong>chạy thật đến từng nhà</strong> khi bé bấm!</div>
+          <button onclick="startC1Game()" class="px-6 py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold shadow-lg cursor-pointer">
+            🚀 Start Map Game (${sub})
+          </button>
+        </div>
+      </div>`;
+    return;
+  }
+
+  const h = STATE.selectedHouse ? HOUSES.find(x => x.id === STATE.selectedHouse) : null;
+  const v = VEHICLES.find(x => x.id === STATE.selectedVehicle);
+
+  currentHintFn = () => showToast(
+    sub === '1A' ? '🔍 Way 1: It is about [dist]. | Way 2: The distance between A and B is...' :
+    sub === '1B' ? '🔍 Way 1: It takes + time + to V | Way 2: Sb spends + time + V-ing' :
+    '🔍 Chọn phương tiện rồi bấm vào ngôi nhà để Conan đi tới!', 'good'
+  );
+
+  document.getElementById('app-root').innerHTML = `
+    ${nav}
+    <div class="rounded-2xl bg-slate-900/90 border border-sky-500/40 p-4 sm:p-5 shadow-2xl">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div>
+          <span class="text-xs font-bold uppercase text-sky-400">🗺️ CASE 1 • BEIKA TOWN MAP (${sub})</span>
+          <h2 class="font-display text-xl font-bold text-white">
+            ${sub === '1A' ? 'Bấm vào từng nhà để Conan đi tới & trả lời 2 cách!' : sub === '1B' ? 'Xem thời gian di chuyển & trả lời 2 cách!' : 'Chọn phương tiện & di chuyển Conan tới nhà!'}
+          </h2>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="moveConanHome()" class="px-3 py-1.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-xs cursor-pointer">↺ Về nhà Conan</button>
+          <button onclick="completeCase1()" class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs cursor-pointer">🧩 Nhận mảnh #1 &amp; Case 2 →</button>
+        </div>
+      </div>
+
+      <!-- Interactive Map Canvas -->
+      <div class="relative w-full h-[390px] sm:h-[430px] rounded-2xl overflow-hidden border-2 border-slate-700 bg-gradient-to-b from-slate-950 via-indigo-950/60 to-slate-900">
+        <!-- Curving Roads -->
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="absolute inset-0 w-full h-full pointer-events-none">
+          ${HOUSES.map(ho => `
+            <path d="${ho.path}" fill="none" stroke="#334155" stroke-width="2.8" stroke-linecap="round"/>
+            <path d="${ho.path}" fill="none" stroke="${STATE.selectedHouse === ho.id ? '#38bdf8' : '#64748b'}" stroke-width="0.7" class="${STATE.selectedHouse === ho.id ? 'anim-dash' : ''}" stroke-dasharray="2 2"/>
+          `).join('')}
+        </svg>
+
+        <!-- Base Marker: Conan's House -->
+        <div style="left:50%; top:50%; transform:translate(-50%,-50%);" class="absolute z-10 text-center pointer-events-none">
+          <div class="w-14 h-14 mx-auto rounded-full bg-rose-600/20 border-2 border-dashed border-amber-400/70 flex items-center justify-center text-xs font-bold text-amber-200">
+            BASE
+          </div>
+          <div class="mt-1 px-2 py-0.5 rounded bg-slate-950/90 border border-amber-400/60 text-[10px] font-bold text-amber-300 whitespace-nowrap">
+            Conan's House
+          </div>
+        </div>
+
+        <!-- 4 Houses with Character Faces -->
+        ${HOUSES.map(ho => `
+          <button onclick="moveConanTo('${ho.id}')" style="left:${ho.x}%; top:${ho.y}%; transform:translate(-50%,-50%);"
+            class="map-house-btn absolute z-20 text-center cursor-pointer focus:outline-none">
+            <div class="relative w-14 h-14 sm:w-16 sm:h-16 mx-auto rounded-full bg-slate-900 border-2 ${STATE.selectedHouse === ho.id ? 'border-amber-400 ring-4 ring-sky-500/40' : 'border-sky-400/70'} p-0.5 shadow-xl">
+              ${ho.svg()}
+              ${sub !== '1C' ? `<span class="absolute -top-2 -right-3 px-1.5 py-0.5 rounded-full bg-amber-400 text-slate-950 font-black text-[10px] shadow">${sub === '1A' ? ho.dist : ho.time}</span>` : ''}
+            </div>
+            <div class="mt-1 px-2 py-0.5 rounded-lg bg-slate-950/90 border border-slate-600 text-[10px] sm:text-xs font-bold text-white whitespace-nowrap">
+              ${ho.name}
+            </div>
+          </button>`).join('')}
+
+        <!-- MOVING CONAN TOKEN (Smooth CSS transition across the map!) -->
+        <div id="conan-mover"
+          style="left:${STATE.conanPos.x}%; top:${STATE.conanPos.y}%; transform:translate(-50%,-50%); transition: left 1.1s cubic-bezier(0.34,1.15,0.64,1), top 1.1s cubic-bezier(0.34,1.15,0.64,1);"
+          class="absolute z-30 pointer-events-none flex flex-col items-center">
+          <div class="w-16 h-16 sm:w-20 sm:h-20 drop-shadow-2xl">
+            ${getConanSVG()}
+          </div>
+          ${sub === '1C' ? `<span class="-mt-2 px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 font-black text-[10px] shadow">${getVehicleBadge(STATE.selectedVehicle)}</span>` : ''}
+        </div>
+      </div>
+
+      <!-- Vehicle Picker for 1C -->
+      ${sub === '1C' ? `
+        <div class="mt-3 flex flex-wrap items-center justify-center gap-2">
+          <span class="text-xs font-bold text-slate-400">Pick Vehicle:</span>
+          ${VEHICLES.map(ve => `
+            <button onclick="pickVehicle('${ve.id}')"
+              class="px-3 py-1.5 rounded-xl border text-xs font-bold transition cursor-pointer ${STATE.selectedVehicle === ve.id ? 'bg-amber-400 text-slate-950 border-yellow-200 shadow-lg' : 'bg-slate-800 text-white border-slate-600 hover:border-sky-400'}">
+              ${ve.label}
+            </button>`).join('')}
+        </div>` : ''}
+
+      <!-- Interactive Prompt Box -->
+      ${h ? `
+        <div class="mt-4 parchment-card rounded-2xl p-4 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="font-display font-bold text-base sm:text-lg text-slate-900">
+              📍 Conan's House → ${h.name} (${h.vn})
+              <span class="ml-2 text-xs font-bold px-2 py-0.5 rounded bg-amber-200 text-amber-900">${sub === '1A' ? h.dist : sub === '1B' ? h.time : v.label}</span>
+            </div>
+            <button onclick="toggleC1Sample()" class="px-3 py-1 rounded-lg bg-slate-900 text-amber-300 text-xs font-bold cursor-pointer">
+              ${STATE.c1ShowSample ? '🙈 Ẩn đáp án mẫu' : '👁️ Hiện đáp án mẫu'}
+            </button>
+          </div>
+
+          ${sub === '1A' ? `
+            <div class="grid md:grid-cols-2 gap-3 text-sm">
+              <div class="bg-sky-50 border border-sky-200 rounded-xl p-3">
+                <div class="font-bold text-sky-900 text-xs mb-1">Cách 1: It is about...</div>
+                <div class="text-xs text-slate-700">${STATE.c1ShowSample ? `✅ <strong>It is about ${h.dist} from Conan's house to ${h.name}.</strong>` : 'Học sinh nói/viết theo mẫu: <em>It is about [dist] from A to B.</em>'}</div>
+              </div>
+              <div class="bg-amber-50 border border-amber-200 rounded-xl p-3">
+                <div class="font-bold text-amber-900 text-xs mb-1">Cách 2: The distance between...</div>
+                <div class="text-xs text-slate-700">${STATE.c1ShowSample ? `✅ <strong>The distance between Conan's house and ${h.name} is about ${h.dist}.</strong>` : 'Học sinh nói/viết theo mẫu: <em>The distance between A and B is...</em>'}</div>
+              </div>
+            </div>
+          ` : sub === '1B' ? `
+            <div class="grid md:grid-cols-2 gap-3 text-sm">
+              <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3">
+                <div class="font-bold text-emerald-900 text-xs mb-1">Cách 1: It takes Conan...</div>
+                <div class="text-xs text-slate-700">${STATE.c1ShowSample ? `✅ <strong>It takes Conan ${h.time} to go from his house to ${h.name}.</strong>` : 'Học sinh nói/viết theo mẫu: <em>It takes sb + time + to V.</em>'}</div>
+              </div>
+              <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3">
+                <div class="font-bold text-indigo-900 text-xs mb-1">Cách 2: Conan spends...</div>
+                <div class="text-xs text-slate-700">${STATE.c1ShowSample ? `✅ <strong>Conan spends ${h.time} going from his house to ${h.name}.</strong>` : 'Học sinh nói/viết theo mẫu: <em>Sb spends + time + V-ing.</em>'}</div>
+              </div>
+            </div>
+          ` : `
+            <div class="bg-rose-50 border border-rose-200 rounded-xl p-3 text-sm">
+              <div class="font-bold text-rose-900 text-xs mb-1">Đặt câu với ${v.label}:</div>
+              <div class="text-xs text-slate-700">${STATE.c1ShowSample ? `✅ <strong>${v.ex(h.name)}</strong>` : `Cô & trò cùng đặt câu với <strong>${v.phrase}</strong> hoặc động từ <strong>${v.verb}</strong> đến <strong>${h.name}</strong>!`}</div>
+            </div>
+          `}
+        </div>` : `
+        <div class="mt-3 text-center text-xs text-slate-400">👆 Bấm vào một trong 4 ngôi nhà trên bản đồ để Conan di chuyển tới đó!</div>`}
+    </div>`;
+}
+
+window.switchC1Sub = function(k) {
+  SFX.click();
+  STATE.case1Sub = k;
+  STATE.mode = 'theory';
+  STATE.selectedHouse = null;
+  STATE.conanPos = { x: 50, y: 50 };
+  STATE.c1ShowSample = false;
+  renderCase1();
+  pushSyncState();
+};
+window.startC1Game = function() {
+  SFX.click();
+  STATE.mode = 'game';
+  STATE.selectedHouse = null;
+  STATE.conanPos = { x: 50, y: 50 };
+  renderCase1();
+  pushSyncState();
+};
+window.moveConanTo = function(id) {
+  const ho = HOUSES.find(x => x.id === id);
+  if (!ho) return;
+  STATE.selectedHouse = id;
+  STATE.conanPos = { x: ho.x, y: ho.y };
+  STATE.c1ShowSample = false;
+  if (STATE.case1Sub === '1C') SFX.vehicle(STATE.selectedVehicle);
+  else SFX.walk();
+  addScore(10);
+  renderCase1();
+  pushSyncState();
+};
+window.moveConanHome = function() {
+  SFX.walk();
+  STATE.selectedHouse = null;
+  STATE.conanPos = { x: 50, y: 50 };
+  renderCase1();
+  pushSyncState();
+};
+window.pickVehicle = function(vid) {
+  SFX.click();
+  STATE.selectedVehicle = vid;
+  renderCase1();
+  pushSyncState();
+};
+window.toggleC1Sample = function() {
+  SFX.click();
+  STATE.c1ShowSample = !STATE.c1ShowSample;
+  renderCase1();
+  pushSyncState();
+};
+window.completeCase1 = function() {
+  unlockPiece(0);
+  openCase('case2');
+};
+
+/* =========================================================
+   9. CASE 2: 10 SENTENCE-REWRITE PUZZLES + DART
+========================================================= */
+const CASE2_QS = [
+  { p: "The film was scary. I enjoyed watching it.", target: ['Although', 'the film', 'was scary,', 'I enjoyed', 'watching it.'], pool: ['watching it.', 'Although', 'I enjoyed', 'was scary,', 'the film'], exp: "Dùng Although + S + V, S + V để nối 2 mệnh đề tương phản (KHÔNG dùng 'but')." },
+  { p: "The ticket was expensive. We bought it.", target: ['The ticket', 'was expensive.', 'However,', 'we bought it.'], pool: ['However,', 'we bought it.', 'was expensive.', 'The ticket'], exp: "However đứng đầu câu thứ 2 (sau dấu chấm) và có dấu phẩy phía sau." },
+  { p: "He studied hard. He failed the test.", target: ['Though', 'he studied hard,', 'he failed', 'the test.'], pool: ['the test.', 'he failed', 'Though', 'he studied hard,'], exp: "Though = Although, đứng trước mệnh đề S + V." },
+  { p: "It rained heavily. They went to the cinema.", target: ['Even though', 'it rained heavily,', 'they went', 'to the cinema.'], pool: ['to the cinema.', 'Even though', 'they went', 'it rained heavily,'], exp: "Even though (mặc dù) nối trực tiếp 2 mệnh đề." },
+  { p: "The story was plain. The acting was great.", target: ['The story', 'was plain.', 'However,', 'the acting', 'was great.'], pool: ['was great.', 'However,', 'The story', 'the acting', 'was plain.'], exp: "Cấu trúc chuẩn: S + V. However, S + V." },
+  { p: "She was tired. She watched the whole movie.", target: ['Although', 'she was tired,', 'she watched', 'the whole movie.'], pool: ['the whole movie.', 'Although', 'she watched', 'she was tired,'], exp: "Không thêm 'but' khi đầu câu đã có 'Although'." },
+  { p: "The cinema is far. We cycle there.", target: ['The cinema', 'is far.', 'However,', 'we cycle', 'there.'], pool: ['there.', 'we cycle', 'is far.', 'However,', 'The cinema'], exp: "However ngăn cách 2 câu độc lập bằng dấu chấm (.) và dấu phẩy (,)." },
+  { p: "He had a map. He got lost in Beika.", target: ['Though', 'he had a map,', 'he got lost', 'in Beika.'], pool: ['in Beika.', 'he got lost', 'he had a map,', 'Though'], exp: "Dùng Though nối mệnh đề nhượng bộ, không dùng 'but'." },
+  { p: "The movie was long. Many people stayed.", target: ['The movie', 'was long.', 'However,', 'many people', 'stayed.'], pool: ['stayed.', 'many people', 'However,', 'The movie', 'was long.'], exp: "However luôn đi sau dấu chấm câu và theo sau bởi dấu phẩy." },
+  { p: "The road was slippery. Conan rode carefully.", target: ['Even though', 'the road', 'was slippery,', 'Conan rode', 'carefully.'], pool: ['carefully.', 'Conan rode', 'was slippery,', 'Even though', 'the road'], exp: "Even though + S + V, S + V diễn tả 2 ý trái ngược." }
+];
+
+function renderCase2() {
+  if (STATE.mode === 'theory') {
+    currentHintFn = () => showToast('🔍 Nhớ: Although không đi với but! However đứng sau dấu chấm.', 'info');
+    document.getElementById('app-root').innerHTML = `
+      <div class="parchment-card rounded-2xl p-6 sm:p-7">
+        ${THEORY.case2}
+        <div class="mt-6 text-right pt-4 border-t border-slate-200">
+          <button onclick="STATE.mode='game'; renderCase2(); pushSyncState();" class="px-6 py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold shadow-lg cursor-pointer">
+            🚀 Start 10 Rewrite Puzzles
+          </button>
+        </div>
+      </div>`;
+    return;
+  }
+
+  const q = CASE2_QS[STATE.c2Idx];
+  currentHintFn = () => showToast(`🔍 Từ mở đầu là: "${q.target[0]}"`, 'good');
+
+  document.getElementById('app-root').innerHTML = `
+    <div class="rounded-2xl bg-slate-900/90 border border-rose-500/40 p-5 sm:p-6 shadow-2xl">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div>
+          <span class="text-xs font-bold uppercase text-rose-400">🎯 CASE 2 • SENTENCE REWRITE (${STATE.c2Idx + 1}/10)</span>
+          <h2 class="font-display text-xl sm:text-2xl font-bold text-white">Cinema Curtain Mystery</h2>
+        </div>
+        <button onclick="openTheoryModal('case2')" class="px-3 py-1.5 rounded-lg bg-amber-500/20 border border-amber-400/50 text-amber-300 text-xs font-bold cursor-pointer">📖 Lý thuyết</button>
+      </div>
+
+      <div class="rounded-2xl bg-gradient-to-r from-slate-950 via-rose-950/35 to-slate-950 border border-slate-700 p-4 mb-4 flex items-center justify-between gap-4">
+        <div id="c2-conan" class="w-24 sm:w-28 shrink-0">${getConanSVG()}</div>
+        <div class="flex-1 bg-white text-slate-900 rounded-2xl p-3.5 border-2 border-amber-400 shadow">
+          <div class="text-[11px] font-black uppercase text-rose-600 mb-1">Combine these 2 sentences:</div>
+          <p class="font-bold text-sm sm:text-base">${q.p}</p>
+        </div>
+        <div id="c2-mouri" class="w-24 sm:w-28 shrink-0">${getMouriSVG(STATE.c2Dizzy)}</div>
+      </div>
+
+      <div class="min-h-[68px] rounded-xl bg-slate-950 border-2 border-amber-400/60 p-3 flex flex-wrap gap-2 items-center justify-center mb-4">
+        ${STATE.c2Picked.length ? STATE.c2Picked.map((w, i) => `
+          <button onclick="unpickC2(${i})" class="px-3 py-1.5 rounded-lg bg-amber-400 text-slate-950 font-bold text-sm cursor-pointer hover:bg-rose-400 transition">${w}</button>
+        `).join('') : '<span class="text-slate-500 text-xs italic">Bấm các mảnh bên dưới để ghép câu viết lại...</span>'}
+      </div>
+
+      <div class="flex flex-wrap gap-2 justify-center mb-4">
+        ${q.pool.filter(w => !STATE.c2Picked.includes(w)).map(w => `
+          <button onclick="pickC2('${w.replace(/'/g, "\\'")}')" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-rose-600 border border-slate-600 text-white font-bold text-sm cursor-pointer transition">${w}</button>
+        `).join('')}
+      </div>
+
+      ${STATE.c2Checked ? `<div class="mb-4 p-3 rounded-xl bg-emerald-950/60 border border-emerald-400 text-emerald-200 text-xs font-semibold">✅ ${q.exp}</div>` : ''}
+
+      <div class="flex justify-center gap-3">
+        <button onclick="resetC2()" class="px-5 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-xs cursor-pointer">↺ Reset</button>
+        <button onclick="checkC2()" class="px-7 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-display font-bold text-sm shadow-xl cursor-pointer">🎯 CHECK &amp; FIRE DART!</button>
+      </div>
+    </div>`;
+}
+
+window.pickC2 = function(w) { SFX.click(); STATE.c2Picked.push(w); renderCase2(); pushSyncState(); };
+window.unpickC2 = function(i) { SFX.click(); STATE.c2Picked.splice(i, 1); renderCase2(); pushSyncState(); };
+window.resetC2 = function() { SFX.click(); STATE.c2Picked = []; STATE.c2Checked = false; renderCase2(); pushSyncState(); };
+window.checkC2 = function() {
+  const q = CASE2_QS[STATE.c2Idx];
+  if (STATE.c2Picked.length !== q.target.length) { showToast('Hãy ghép đủ các mảnh câu nhé!', 'info'); return; }
+  if (STATE.c2Picked.every((w, i) => w === q.target[i])) {
+    STATE.c2Checked = true;
+    pushSyncState('dart');
+    fireDart(document.getElementById('c2-conan'), document.getElementById('c2-mouri'), () => {
+      STATE.c2Dizzy = true; SFX.correct(); addScore(20);
+      showToast('🎯 Trúng đích! +20 điểm', 'good');
+      renderCase2();
+      setTimeout(() => {
+        STATE.c2Dizzy = false; STATE.c2Checked = false; STATE.c2Picked = [];
+        if (STATE.c2Idx < CASE2_QS.length - 1) { STATE.c2Idx++; renderCase2(); pushSyncState(); }
+        else { unlockPiece(1); openCase('case3'); }
+      }, 1150);
+    });
+  } else {
+    handleWrong(10, 'Thứ tự câu chưa đúng! Bấm Reset thử lại.');
+  }
+};
+
+/* =========================================================
+   10. FULL 4-OPTION EXPLANATION BOX
+========================================================= */
+function renderExplainBox(q, chosenIdx) {
+  const ok = chosenIdx === q.ans;
+  return `
+    <div class="mt-4 rounded-xl border p-4 text-xs sm:text-sm leading-relaxed ${ok ? 'bg-emerald-950/60 border-emerald-400' : 'bg-rose-950/60 border-rose-400'}">
+      <div class="font-bold text-base mb-2 ${ok ? 'text-emerald-300' : 'text-rose-300'}">${ok ? '✅ CHÍNH XÁC!' : '❌ CHƯA ĐÚNG!'} Giải thích chi tiết cả 4 đáp án:</div>
+      <ul class="space-y-1.5">
+        ${q.opts.map((o, i) => `
+          <li class="${i === q.ans ? 'text-emerald-200 font-bold' : 'text-slate-300'}">
+            ${i === q.ans ? '✅' : '❌'} <strong>${String.fromCharCode(65 + i)}. ${o}:</strong> ${q.why[i]}
+          </li>`).join('')}
+      </ul>
+    </div>`;
+}
+
+/* =========================================================
+   11. CASE 3: 4 POSITIONS OF ADJECTIVES (8 MCQs)
+========================================================= */
+const CASE3_QS = [
+  { pos: 'Before Noun', s: 'Driving fast on crowded streets is a ________ action. (DANGER)', opts: ['dangerous', 'danger', 'dangerously', 'endanger'], ans: 0, why: ['ĐÚNG: Đứng sau mạo từ "a" và trước danh từ "action" cần Tính từ.', 'Danh từ, không đứng trước danh từ "action" ở đây.', 'Trạng từ, không bổ nghĩa cho danh từ.', 'Động từ (gây nguy hiểm), sai cấu trúc.'] },
+  { pos: 'After To Be', s: 'Traffic in big cities is very ________ during rush hours. (HEAVY)', opts: ['heavily', 'heavy', 'heaviness', 'heavier'], ans: 1, why: ['Trạng từ, không dùng sau "is very".', 'ĐÚNG: Sau động từ "to be" (is) cần Tính từ nguyên mẫu.', 'Danh từ, không hợp nghĩa mô tả trạng thái.', 'So sánh hơn, không có "than" trong câu.'] },
+  { pos: 'Linking Verb', s: 'The beef noodle soup tastes so ________! (DELICIOUS)', opts: ['deliciously', 'delight', 'delicious', 'delicacy'], ans: 2, why: ['Trạng từ, sau động từ tri giác tastes dùng Tính từ.', 'Động từ/Danh từ (niềm vui).', 'ĐÚNG: Sau "tastes" (linking verb) luôn dùng Tính từ.', 'Danh từ (món cao lương).'] },
+  { pos: 'Make/Keep/Find', s: 'Seatbelts keep passengers ________ in cars. (SAFE)', opts: ['safety', 'safely', 'safe', 'unsafe'], ans: 2, why: ['Danh từ (sự an toàn).', 'Trạng từ (một cách an toàn).', 'ĐÚNG: Cấu trúc keep + O + Tính từ.', 'Trái nghĩa (không an toàn).'] },
+  { pos: 'Before Noun', s: 'He is a ________ boy who helps everyone. (HELP)', opts: ['helpful', 'helpfully', 'helpless', 'help'], ans: 0, why: ['ĐÚNG: Tính từ đứng trước danh từ "boy".', 'Trạng từ.', 'Trái nghĩa (bất lực).', 'Động từ/Danh từ.'] },
+  { pos: 'Linking Verb', s: 'You look very ________ today. Did you sleep late? (TIRE)', opts: ['tiring', 'tired', 'tiredly', 'tires'], ans: 1, why: ['Tính từ -ing mô tả vật/việc gây mệt.', 'ĐÚNG: Chỉ cảm giác mệt mỏi của người (you) sau "look".', 'Trạng từ.', 'Động từ chia ngôi 3 số ít.'] },
+  { pos: 'After To Be', s: 'Walking on the pavement is ________ than walking on the road. (SAFE)', opts: ['safe', 'safely', 'safer', 'safety'], ans: 2, why: ['Thiếu dạng so sánh hơn khi có "than".', 'Trạng từ.', 'ĐÚNG: Có "than" nên dùng tính từ so sánh hơn "safer".', 'Danh từ.'] },
+  { pos: 'Make/Keep/Find', s: 'I find English grammar rules quite ________. (EASY)', opts: ['easily', 'ease', 'easy', 'easiness'], ans: 2, why: ['Trạng từ.', 'Động từ/Danh từ.', 'ĐÚNG: Cấu trúc find + O + Tính từ.', 'Danh từ.'] }
+];
+
+function renderCase3() {
+  if (STATE.mode === 'theory') {
+    currentHintFn = () => showToast('🔍 Nhớ 4 vị trí: Trước N, Sau Be, Linking Verb, Make/Keep/Find + O + Adj!', 'info');
+    document.getElementById('app-root').innerHTML = `
+      <div class="parchment-card rounded-2xl p-6 sm:p-7">
+        ${THEORY.case3}
+        <div class="mt-6 text-right pt-4 border-t border-slate-200">
+          <button onclick="STATE.mode='game'; renderCase3(); pushSyncState();" class="px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold shadow-lg cursor-pointer">🚀 Start X-Ray Scanner (8 Questions)</button>
+        </div>
+      </div>`;
+    return;
+  }
+  const q = CASE3_QS[STATE.c3Idx];
+  currentHintFn = () => showToast(`🔍 Vị trí câu này: ${q.pos}`, 'good');
+
+  document.getElementById('app-root').innerHTML = `
+    <div class="rounded-2xl bg-slate-900/90 border border-amber-500/40 p-5 sm:p-6 shadow-2xl">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div>
+          <span class="text-xs font-bold uppercase text-amber-400">🔬 CASE 3 • X-RAY ADJECTIVE LAB (${STATE.c3Idx + 1}/${CASE3_QS.length})</span>
+          <h2 class="font-display text-xl sm:text-2xl font-bold text-white">Position: ${q.pos}</h2>
+        </div>
+        <button onclick="openTheoryModal('case3')" class="px-3 py-1.5 rounded-lg bg-amber-500/20 border border-amber-400/50 text-amber-300 text-xs font-bold cursor-pointer">📖 Lý thuyết</button>
+      </div>
+
+      <div class="relative overflow-hidden rounded-2xl bg-slate-950 border-2 border-sky-400/60 p-6 mb-5 text-center">
+        <div class="scanner-beam"></div>
+        <p class="font-display text-lg sm:text-2xl font-bold text-white">${q.s}</p>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-3">
+        ${q.opts.map((o, i) => `
+          <button ${STATE.c3Selected !== null ? 'disabled' : ''} onclick="pickC3(${i})"
+            class="p-3.5 rounded-xl font-bold text-left border-2 transition cursor-pointer ${STATE.c3Selected === null ? 'bg-slate-800 border-slate-600 hover:border-amber-400 text-white' : i === q.ans ? 'bg-emerald-700 border-emerald-300 text-white' : i === STATE.c3Selected ? 'bg-rose-700 border-rose-300 text-white' : 'bg-slate-800/50 border-slate-700 text-slate-400'}">
+            ${String.fromCharCode(65 + i)}. ${o}
+          </button>`).join('')}
+      </div>
+
+      ${STATE.c3Selected !== null ? renderExplainBox(q, STATE.c3Selected) + `
+        <div class="mt-4 text-right">
+          <button onclick="nextC3()" class="px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold cursor-pointer">${STATE.c3Idx < CASE3_QS.length - 1 ? 'Next Question →' : '🧩 Nhận mảnh #3 & sang Case 4 →'}</button>
+        </div>` : ''}
+    </div>`;
+}
+window.pickC3 = function(i) {
+  STATE.c3Selected = i;
+  if (i === CASE3_QS[STATE.c3Idx].ans) { SFX.correct(); addScore(25); showToast('✓ Chính xác! +25 điểm', 'good'); }
+  else handleWrong(10, 'Xem giải thích chi tiết bên dưới nhé!');
+  renderCase3(); pushSyncState();
+};
+window.nextC3 = function() {
+  SFX.click(); STATE.c3Selected = null;
+  if (STATE.c3Idx < CASE3_QS.length - 1) { STATE.c3Idx++; renderCase3(); pushSyncState(); }
+  else { unlockPiece(2); openCase('case4'); }
+};
+
+/* =========================================================
+   12. CASE 4: AIRPORT RADAR & -ED/-ING (10 MCQs)
+========================================================= */
+const CASE4_QS = [
+  { tag: 'DISTANCE', s: 'What is the ________ between Ha Noi and Ho Chi Minh City? (DISTANT)', opts: ['distant', 'distance', 'distantly', 'distances'], ans: 1, why: ['Tính từ (xa xôi).', 'ĐÚNG: Sau mạo từ "the" cần Danh từ số ít "distance".', 'Trạng từ.', 'Số nhiều không hợp với "is".'] },
+  { tag: 'FLY', s: 'We caught an early morning ________ to Da Nang. (FLY)', opts: ['fly', 'flew', 'flight', 'flown'], ans: 2, why: ['Động từ nguyên mẫu.', 'Quá khứ đơn.', 'ĐÚNG: Sau tính từ "early morning" cần Danh từ "flight" (chuyến bay).', 'Quá khứ phân từ.'] },
+  { tag: 'FINE', s: 'If you park wrongly, you will get a heavy ________. (FINE)', opts: ['fine', 'fined', 'fines', 'finely'], ans: 0, why: ['ĐÚNG: Sau "a heavy" cần Danh từ đếm được số ít "fine" (tiền phạt).', 'Quá khứ / bị động.', 'Số nhiều không đi với "a".', 'Trạng từ.'] },
+  { tag: 'DISTANCE', s: 'They live in a ________ village in the mountains. (DISTANCE)', opts: ['distance', 'distant', 'distantly', 'distanced'], ans: 1, why: ['Danh từ.', 'ĐÚNG: Đứng trước danh từ "village" cần Tính từ "distant" (xa xôi).', 'Trạng từ.', 'Động từ quá khứ.'] },
+  { tag: 'FINE', s: 'The driver was heavily ________ for speeding. (FINE)', opts: ['fine', 'fining', 'fined', 'finely'], ans: 2, why: ['Động từ nguyên mẫu.', 'Dạng V-ing.', 'ĐÚNG: Cấu trúc bị động "was + V3/ed" → fined (bị phạt).', 'Trạng từ.'] },
+  { tag: 'FLY', s: 'Birds can ________ high in the sky. (FLIGHT)', opts: ['flight', 'fly', 'flying', 'flier'], ans: 1, why: ['Danh từ (chuyến bay).', 'ĐÚNG: Sau động từ khuyết thiếu "can" cần V nguyên mẫu "fly".', 'V-ing.', 'Danh từ (tờ rơi / phi công).'] },
+  { tag: '-ED / -ING', s: 'I was very ________ by the ending of the movie. (DISAPPOINT)', opts: ['disappointed', 'disappointing', 'disappoint', 'disappointment'], ans: 0, why: ['ĐÚNG: Chỉ cảm xúc của con người (I was...) → đuôi -ED.', 'Mô tả bản chất sự vật/bộ phim.', 'Động từ.', 'Danh từ.'] },
+  { tag: '-ED / -ING', s: 'The documentary was so ________ that I fell asleep. (BORE)', opts: ['bored', 'boring', 'boredom', 'bore'], ans: 1, why: ['Dùng cho cảm xúc con người.', 'ĐÚNG: Mô tả bản chất bộ phim (The documentary) gây nhàm chán → -ING.', 'Danh từ.', 'Động từ.'] },
+  { tag: '-ED / -ING', s: 'Are you ________ in watching horror films? (INTEREST)', opts: ['interesting', 'interest', 'interested', 'interestingly'], ans: 2, why: ['Mô tả bản chất phim.', 'Danh từ/Động từ.', 'ĐÚNG: Cụm cố định "be interested in" chỉ cảm xúc thích của người.', 'Trạng từ.'] },
+  { tag: '-ED / -ING', s: 'Fast and Furious is an ________ action movie. (EXCITE)', opts: ['excited', 'excitement', 'excite', 'exciting'], ans: 3, why: ['Chỉ cảm xúc con người.', 'Danh từ.', 'Động từ.', 'ĐÚNG: Mô tả bản chất bộ phim hấp dẫn → đuôi -ING.'] }
+];
+
+function renderCase4() {
+  if (STATE.mode === 'theory') {
+    currentHintFn = () => showToast('🔍 Chú ý: fly→flight, distance (N) / distant (Adj), người -ed, vật -ing!', 'info');
+    document.getElementById('app-root').innerHTML = `
+      <div class="parchment-card rounded-2xl p-6 sm:p-7">
+        ${THEORY.case4}
+        <div class="mt-6 text-right pt-4 border-t border-slate-200">
+          <button onclick="STATE.mode='game'; renderCase4(); pushSyncState();" class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold shadow-lg cursor-pointer">🚀 Start Radar Quiz (10 Questions)</button>
+        </div>
+      </div>`;
+    return;
+  }
+  const q = CASE4_QS[STATE.c4Idx];
+  currentHintFn = () => showToast(`🔍 Chủ đề câu này: ${q.tag}`, 'good');
+
+  document.getElementById('app-root').innerHTML = `
+    <div class="rounded-2xl bg-slate-900/90 border border-emerald-500/40 p-5 sm:p-6 shadow-2xl">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div>
+          <span class="text-xs font-bold uppercase text-emerald-400">✈️ CASE 4 • AIRPORT RADAR &amp; EMOTIONS (${STATE.c4Idx + 1}/${CASE4_QS.length})</span>
+          <h2 class="font-display text-xl sm:text-2xl font-bold text-white">Tag: ${q.tag}</h2>
+        </div>
+        <button onclick="openTheoryModal('case4')" class="px-3 py-1.5 rounded-lg bg-amber-500/20 border border-amber-400/50 text-amber-300 text-xs font-bold cursor-pointer">📖 Lý thuyết</button>
+      </div>
+
+      <div class="parchment-card relative rounded-2xl p-5 sm:p-6 mb-4 text-center">
+        <p class="font-display text-lg sm:text-2xl font-bold text-slate-900">${q.s}</p>
+        ${STATE.c4Selected === q.ans ? `<div class="anim-stamp absolute right-4 bottom-2 border-4 border-emerald-600 text-emerald-700 font-display font-black text-base px-3 py-0.5 rounded bg-white/90">✓ VERIFIED</div>` : ''}
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-3">
+        ${q.opts.map((o, i) => `
+          <button ${STATE.c4Selected !== null ? 'disabled' : ''} onclick="pickC4(${i})"
+            class="p-3.5 rounded-xl font-bold text-left border-2 transition cursor-pointer ${STATE.c4Selected === null ? 'bg-slate-800 border-slate-600 hover:border-emerald-400 text-white' : i === q.ans ? 'bg-emerald-700 border-emerald-300 text-white' : i === STATE.c4Selected ? 'bg-rose-700 border-rose-300 text-white' : 'bg-slate-800/50 border-slate-700 text-slate-400'}">
+            ${String.fromCharCode(65 + i)}. ${o}
+          </button>`).join('')}
+      </div>
+
+      ${STATE.c4Selected !== null ? renderExplainBox(q, STATE.c4Selected) + `
+        <div class="mt-4 text-right">
+          <button onclick="nextC4()" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold cursor-pointer">${STATE.c4Idx < CASE4_QS.length - 1 ? 'Next Question →' : '🧩 Nhận mảnh #4 & sang Case 5 →'}</button>
+        </div>` : ''}
+    </div>`;
+}
+window.pickC4 = function(i) {
+  STATE.c4Selected = i;
+  if (i === CASE4_QS[STATE.c4Idx].ans) { SFX.correct(); addScore(25); showToast('✓ Chính xác! +25 điểm', 'good'); }
+  else handleWrong(10, 'Xem giải thích chi tiết bên dưới nhé!');
+  renderCase4(); pushSyncState();
+};
+window.nextC4 = function() {
+  SFX.click(); STATE.c4Selected = null;
+  if (STATE.c4Idx < CASE4_QS.length - 1) { STATE.c4Idx++; renderCase4(); pushSyncState(); }
+  else { unlockPiece(3); openCase('case5'); }
+};
+
+/* =========================================================
+   13. CASE 5: FINAL DEDUCTION & 5-PIECE JIGSAW VAULT (+300)
+========================================================= */
+const CASE5_QS = [
+  { s: 'Choose the sentence closest in meaning to: "It takes me 15 minutes to walk to school."', opts: ['I spend 15 minutes walking to school.', 'I spend 15 minutes to walk to school.', 'I take 15 minutes walking to school.', 'It spends me 15 minutes to walk to school.'], ans: 0, why: ['ĐÚNG: Cấu trúc spend + time + V-ing.', 'Sai vì sau spend không dùng to V.', 'Sai vì không dùng take cho chủ ngữ I theo nghĩa này.', 'Sai cấu trúc It spends.'] },
+  { s: '________ the rain was heavy, we arrived at Beika Station on time.', opts: ['However', 'But', 'Although', 'Because'], ans: 2, why: ['However không đứng nối trực tiếp 2 mệnh đề ngăn bởi dấu phẩy.', 'But không đứng đầu câu.', 'ĐÚNG: Although + S + V, S + V.', 'Because chỉ nguyên nhân, sai nghĩa.'] },
+  { s: 'Wearing a helmet keeps cyclists ________ on the road.', opts: ['safety', 'safe', 'safely', 'unsafe'], ans: 1, why: ['Danh từ.', 'ĐÚNG: keep + O + Adj.', 'Trạng từ.', 'Trái nghĩa.'] },
+  { s: 'Everyone was ________ by the sudden twist at the end of the film.', opts: ['shocking', 'shock', 'shockingly', 'shocked'], ans: 3, why: ['Mô tả bản chất sự vật.', 'Động từ/Danh từ.', 'Trạng từ.', 'ĐÚNG: Cảm xúc của mọi người (Everyone was...) → -ED.'] }
+];
+
+function renderCase5() {
+  if (STATE.mode === 'theory') {
+    currentHintFn = () => showToast('🔍 Chốt 4 câu cuối để mở Két ghép hình +300 điểm!', 'info');
+    document.getElementById('app-root').innerHTML = `
+      <div class="parchment-card rounded-2xl p-6 sm:p-7">
+        ${THEORY.case5}
+        <div class="mt-6 text-right pt-4 border-t border-slate-200">
+          <button onclick="STATE.mode='game'; renderCase5(); pushSyncState();" class="px-6 py-3 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-bold shadow-lg cursor-pointer">🚀 Start Final Deduction</button>
+        </div>
+      </div>`;
+    return;
+  }
+  const q = CASE5_QS[STATE.c5Idx];
+  currentHintFn = () => showToast('🔍 Đọc kỹ từ khóa ngữ pháp Unit 7 & 8!', 'good');
+
+  document.getElementById('app-root').innerHTML = `
+    <div class="rounded-2xl bg-slate-900/90 border border-violet-500/40 p-5 sm:p-6 shadow-2xl">
+      <div class="mb-4">
+        <span class="text-xs font-bold uppercase text-violet-400">🔐 CASE 5 • FINAL DEDUCTION (${STATE.c5Idx + 1}/4)</span>
+        <h2 class="font-display text-xl sm:text-2xl font-bold text-white">Unlock the 5th Evidence Piece!</h2>
+      </div>
+      <div class="parchment-card rounded-2xl p-5 mb-4">
+        <p class="font-display text-lg sm:text-xl font-bold text-slate-900">${q.s}</p>
+      </div>
+      <div class="grid sm:grid-cols-2 gap-3">
+        ${q.opts.map((o, i) => `
+          <button ${STATE.c5Selected !== null ? 'disabled' : ''} onclick="pickC5(${i})"
+            class="p-3.5 rounded-xl font-bold text-left border-2 transition cursor-pointer ${STATE.c5Selected === null ? 'bg-slate-800 border-slate-600 hover:border-violet-400 text-white' : i === q.ans ? 'bg-emerald-700 border-emerald-300 text-white' : i === STATE.c5Selected ? 'bg-rose-700 border-rose-300 text-white' : 'bg-slate-800/50 border-slate-700 text-slate-400'}">
+            ${String.fromCharCode(65 + i)}. ${o}
+          </button>`).join('')}
+      </div>
+      ${STATE.c5Selected !== null ? renderExplainBox(q, STATE.c5Selected) + `
+        <div class="mt-4 text-right">
+          <button onclick="nextC5()" class="px-6 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-bold cursor-pointer">${STATE.c5Idx < CASE5_QS.length - 1 ? 'Next Question →' : '🏆 Open 5-Piece Jigsaw Vault!'}</button>
+        </div>` : ''}
+    </div>`;
+}
+window.pickC5 = function(i) {
+  STATE.c5Selected = i;
+  if (i === CASE5_QS[STATE.c5Idx].ans) { SFX.correct(); addScore(30); showToast('✓ Tuyệt vời! +30 điểm', 'good'); }
+  else handleWrong(10, 'Xem lại giải thích nhé!');
+  renderCase5(); pushSyncState();
+};
+window.nextC5 = function() {
+  SFX.click(); STATE.c5Selected = null;
+  if (STATE.c5Idx < CASE5_QS.length - 1) { STATE.c5Idx++; renderCase5(); pushSyncState(); }
+  else { unlockPiece(4); openJigsaw(true); }
+};
+
+window.openJigsaw = function(syncPush = true) {
+  STATE.currentView = 'jigsaw';
+  const titles = ['1. Beika Map', '2. Cinema Dart', '3. Adj Shield', '4. Airport Radar', '5. Final Deduction'];
+  const allPlaced = STATE.jigsawPlaced.every(Boolean);
+
+  document.getElementById('app-root').innerHTML = `
+    <div class="rounded-3xl bg-slate-900/90 border-2 border-amber-400/60 p-6 sm:p-8 shadow-2xl max-w-4xl mx-auto text-center">
+      <div class="inline-block px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400 text-amber-300 text-xs font-bold uppercase mb-2">🏆 5-Piece Evidence Vault</div>
+      <h2 class="font-display text-2xl sm:text-4xl font-black text-white mb-2">Assemble the Secret Trophy!</h2>
+      <p class="text-slate-300 text-sm mb-6">Bấm vào từng mảnh ghép để lắp vào bảng chứng cứ và nhận <strong class="text-amber-300">+300 ĐIỂM THƯỞNG</strong>!</p>
+
+      <div class="grid grid-cols-5 gap-2 sm:gap-3 max-w-2xl mx-auto mb-6 bg-slate-950 p-3 rounded-2xl border border-slate-700">
+        ${[0,1,2,3,4].map(i => `
+          <div class="aspect-square rounded-xl border-2 flex flex-col items-center justify-center p-2 transition-all ${STATE.jigsawPlaced[i] ? 'bg-gradient-to-br from-amber-400 to-rose-500 border-yellow-200 text-slate-950 font-black' : 'bg-slate-800/70 border-dashed border-slate-600 text-slate-500'}">
+            <div class="text-2xl sm:text-3xl">${STATE.jigsawPlaced[i] ? '★' : i + 1}</div>
+            <div class="text-[9px] sm:text-[10px] font-bold mt-1">${STATE.jigsawPlaced[i] ? 'SNAPPED' : 'SLOT ' + (i + 1)}</div>
+          </div>`).join('')}
+      </div>
+
+      <div class="flex flex-wrap justify-center gap-2.5 mb-6">
+        ${[0,1,2,3,4].map(i => {
+          const can = STATE.unlocked[i] && !STATE.jigsawPlaced[i];
+          return `<button onclick="${can ? `snapPiece(${i})` : `showToast('Hoàn thành Case ${i+1} trước nhé!', 'info')`}"
+            class="px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm border transition ${STATE.jigsawPlaced[i] ? 'bg-emerald-900/40 border-emerald-500 text-emerald-300 cursor-default' : can ? 'bg-amber-400 hover:bg-amber-300 text-slate-950 border-yellow-100 cursor-pointer anim-glow' : 'bg-slate-800 border-slate-700 text-slate-500 cursor-pointer'}">
+            ${STATE.jigsawPlaced[i] ? '✅ ' : STATE.unlocked[i] ? '🧩 ' : '🔒 '}${titles[i]}
+          </button>`;
+        }).join('')}
+      </div>
+
+      ${allPlaced ? `
+        <div class="rounded-2xl bg-gradient-to-r from-amber-500/20 via-rose-500/20 to-sky-500/20 border-2 border-amber-300 p-6">
+          <div class="flex items-end justify-center gap-4 mb-3">
+            <div class="w-28">${getConanSVG()}</div>
+            <div class="w-28">${getMouriSVG(false)}</div>
+          </div>
+          <h3 class="font-display text-2xl sm:text-3xl font-black text-amber-300">CASE CLOSED! +300 BONUS POINTS!</h3>
+          <p class="text-white text-sm mt-1">Tổng điểm: <strong class="text-2xl text-emerald-300">${STATE.score}</strong> pts</p>
+        </div>` : ''}
+    </div>`;
+
+  if (syncPush) pushSyncState();
+};
+
+window.snapPiece = function(i) {
+  STATE.jigsawPlaced[i] = true;
+  SFX.piece();
+  if (STATE.jigsawPlaced.every(Boolean) && !STATE.bonusClaimed) {
+    STATE.bonusClaimed = true;
+    addScore(300);
+    SFX.fanfare();
+    launchConfetti(150);
+    showToast('🎉 CASE CLOSED! +300 ĐIỂM THƯỞNG!', 'gold');
+  }
+  openJigsaw(true);
+};
+
+// Boot
+updateHUD();
+renderHome();
+initFirebase();
+</script>
+</body>
+</html>
