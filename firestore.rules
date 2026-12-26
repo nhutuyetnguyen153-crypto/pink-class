@@ -571,30 +571,7 @@ service cloud.firestore {
     // Conan & Mouri classroom live-sync rooms.
     match /artifacts/{appId}/public/data/beika_rooms/{roomCode} {
       function validRoomCode() {
-        return roomCode.matches('^[A-Z0-9]{1,10}
-      function validRoomData() {
-        return request.resource.data.keys().hasOnly([
-          'updatedAt','updatedBy','score','shields','hints','shieldArmed',
-          'unlocked','jigsawPlaced','bonusClaimed','currentView','mode',
-          'case1Sub','selectedHouse','selectedVehicle','conanPos',
-          'c1ShowSample','c2Idx','c2Picked','c2Checked','c3Idx',
-          'c3Selected','c4Idx','c4Selected','c5Idx','c5Selected','lastEvent'
-        ])
-        && request.resource.data.updatedAt is number
-        && request.resource.data.updatedBy is string
-        && request.resource.data.score is number
-        && request.resource.data.shields is number
-        && request.resource.data.hints is number;
-      }
-      allow get: if signedIn() && validRoomCode();
-      allow create, update: if signedIn() && validRoomCode() && validRoomData();
-      allow list, delete: if false;
-    }
-
-    match /{document=**} { allow read, write: if false; }
-  }
-}
-);
+        return roomCode.matches('^[A-Z0-9]{1,10}$');
       }
       function validRoomData() {
         return request.resource.data.keys().hasOnly([
